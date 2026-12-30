@@ -19,7 +19,7 @@ import { Droid, Portrait, SparkSwatch } from "./droid.jsx";
 import { Scene } from "./scene.jsx";
 import { celebrate } from "./celebrate.jsx";
 import { formatFluid } from "./model.js";
-import { ITEMS, SCENES, STARTER, UPGRADE_CHANCE, priceOf, boltsShort, isStarter, COLLECTIBLE, ODDS, SPECIAL_ODDS, RARITIES, ITEM_CHANCE, REWARDS, WEEK_DAYS, crateStatus, openCrate, buyItem, equipItem, missions } from "./game.js";
+import { ITEMS, SCENES, STARTER, UPGRADE_CHANCE, priceOf, boltsShort, canBuy, isStarter, COLLECTIBLE, ODDS, SPECIAL_ODDS, RARITIES, ITEM_CHANCE, REWARDS, WEEK_DAYS, crateStatus, openCrate, buyItem, equipItem, missions } from "./game.js";
 
 const KINDS = [
   ["paint", "Paint"],
@@ -41,7 +41,8 @@ const NOTES = {
   friend: "Company for the droid.",
   chassis: "A whole new body with a collection of its own. Everything you earn goes to the chassis you’re using, and each one keeps what it has. Never found in crates.",
 };
-const RARITY_NAMES = { starter: "Starter", common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary", sector: "Sector reward" };
+const RARITY_NAMES = { starter: "Starter", common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary", sector: "Sector reward" },
+  KIND_NAMES = { paint: "paint", lens: "optics", spark: "sparks", scene: "scene", accessory: "accessory", ability: "ability", friend: "friend", chassis: "chassis" };
 
 function Bolts({ children }) {
   return (
@@ -75,11 +76,11 @@ function Swatch({ entry, look }) {
     />
   );
 }
-function DroidStage({ look, page, children }) {
+function DroidStage({ look, page, eager, children }) {
   return (
     <div className="droidStage">
       <Scene scene={look.scene} />
-      <Droid look={look} page={page} roam={0.16} tall={470} />
+      <Droid look={look} page={page} roam={0.16} tall={470} eager={eager} />
       {children}
     </div>
   );
@@ -155,42 +156,21 @@ function Collection({ kind, setKind }) {
     items = ITEMS.filter((entry) => entry.kind === kind).sort((a, b) => rank(a) - rank(b)),
     { chassis } = state.look,
     mine = items.filter((entry) => !isStarter(entry) && state.owned.has(entry.id)).length,
-    [confirm, setConfirm] = useState(null),
     [only, setOnly] = useState(false),
     [all, setAll] = useState(false),
     listed = only ? items.filter((entry) => state.owned.has(entry.id)) : items,
     shown = all || listed.length <= FIRST + 3 ? listed : listed.filter((entry, n) => n < FIRST || state.look[kind].id === entry.id);
   useEffect(() => {
-    setConfirm(null);
     setAll(false);
   }, [kind]);
   function choose(entry) {
-    setConfirm(null);
     if (state.owned.has(entry.id)) {
       if (state.look[kind].id === entry.id) return;
       write("game", equipItem(state, entry, today));
       if (kind === "chassis") toast(entry.name + " is out, with " + plural(state.bodies[entry.id]?.collected || 0, "item") + " of its own");
       return;
     }
-    if (entry.kind === "scene") {
-      toast("Reach sector " + (SCENES.indexOf(entry) + 1) + " with the " + chassis.name + " to unlock it.");
-      return;
-    }
-    if (boltsShort(state, entry)) {
-      toast("Earn " + plural(boltsShort(state, entry), "more bolt") + " in total to unlock " + entry.name + ".");
-      return;
-    }
-    const short = priceOf(entry) - state.bolts;
-    if (short > 0) {
-      toast(short.toLocaleString("en-US") + " more bolts" + (entry.kind === "chassis" ? " to go." : ", or find it in a crate."));
-      return;
-    }
-    if (confirm !== entry.id) {
-      setConfirm(entry.id);
-      return;
-    }
-    write("game", buyItem(state, entry, today));
-    toast(kind === "chassis" ? entry.name + " is yours. It starts a new collection." : entry.name + " added to your " + chassis.name);
+    open("preview", -1, entry.id);
   }
   return (
     <section className="hangarBlock">
@@ -207,7 +187,7 @@ function Collection({ kind, setKind }) {
           </button>
         ))}
       </div>
-      <p className="caption kindNote">{NOTES[kind]}</p>
+      <p className="caption kindNote">{NOTES[kind] + " Tap one you don’t have to preview it."}</p>
       {kind !== "chassis" && (
         <div className="row owner">
           <span>
@@ -223,7 +203,7 @@ function Collection({ kind, setKind }) {
           const owned = state.owned.has(entry.id),
             on = state.look[kind].id === entry.id;
           return (
-            <button key={entry.id} className={"piece " + entry.rarity + (owned ? "" : " locked") + (on ? " on" : "")} aria-pressed={on} onClick={() => choose(entry)}>
+            <button key={entry.id} className={"piece " + entry.rarity + (owned ? "" : " locked") + (on ? " on" : "")} aria-pressed={owned ? on : undefined} aria-haspopup={owned ? undefined : "dialog"} onClick={() => choose(entry)}>
               <Swatch entry={entry} look={ownLook(state, entry)} />
               <strong>{entry.name}</strong>
               <small>
@@ -247,8 +227,6 @@ function Collection({ kind, setKind }) {
                       <LockIcon /> {"Earn " + entry.needs.toLocaleString("en-US")}
                     </span>
                   </>
-                ) : confirm === entry.id ? (
-                  "Tap to buy"
                 ) : (
                   <Bolts>{priceOf(entry)}</Bolts>
                 )}
@@ -326,6 +304,78 @@ function HangarPage() {
   );
 }
 
+// Your droid with something it doesn't have yet. Nothing is saved unless you buy it.
+function PreviewSheet() {
+  const { state, today, write, toast, close, extra } = useApp(),
+    entry = ITEMS.find((item) => item.id === extra),
+    { kind } = entry,
+    look = { ...ownLook(state, entry), [kind]: entry },
+    price = priceOf(entry),
+    ready = canBuy(state, entry),
+    toEarn = boltsShort(state, entry),
+    toGo = Math.max(0, price - state.bolts),
+    calm = matchMedia("(prefers-reduced-motion: reduce)").matches,
+    // Sparks and abilities are all movement, so with Reduce Motion on their picture says more than a still droid.
+    still = calm && (kind === "spark" || kind === "ability"),
+    stage = useRef(null),
+    canvas = useRef(null);
+  function burst() {
+    const box = stage.current.getBoundingClientRect();
+    celebrate(canvas.current, { spark: entry, big: true, text: false, at: { x: box.left + box.width / 2, y: box.top + box.height / 2 } });
+  }
+  useEffect(() => {
+    if (kind !== "spark" || calm) return;
+    const timer = setTimeout(burst, 500);
+    return () => clearTimeout(timer);
+  }, []);
+  function buy() {
+    if (!ready) return;
+    write("game", buyItem(state, entry, today));
+    close();
+    toast(kind === "chassis" ? entry.name + " is yours. It starts a new collection." : entry.name + " added to your " + state.look.chassis.name);
+  }
+  const have = "You have " + plural(state.bolts, "bolt") + ". ";
+  return (
+    <Sheet title="Preview">
+      <canvas ref={canvas} className="celebration" popover="manual" aria-hidden="true" />
+      <div ref={stage} className={"crateStage " + entry.rarity}>
+        {still ? (
+          <div className="prizeIcon">
+            <Swatch entry={entry} look={look} />
+          </div>
+        ) : (
+          <DroidStage look={look} page="preview" eager={kind === "ability"} />
+        )}
+      </div>
+      <div className="prizeText">
+        <span className={"rarity " + entry.rarity}>{kind === "scene" ? RARITY_NAMES.sector : RARITY_NAMES[entry.rarity] + " " + KIND_NAMES[kind]}</span>
+        <h3>{entry.name}</h3>
+        <p>
+          {kind === "scene"
+            ? "Reach sector " + (SCENES.indexOf(entry) + 1) + " with the " + state.look.chassis.name + " to unlock it."
+            : ready
+              ? have + (kind === "chassis" ? "Buying it brings it out with a new collection of its own." : "Buying it equips it on your " + state.look.chassis.name + ".")
+              : toEarn
+                ? "Earn " + plural(toEarn, "more bolt") + " in total to unlock it." + (toGo ? " " + have + "It costs " + price.toLocaleString("en-US") + "." : "")
+                : have + "Earn " + toGo.toLocaleString("en-US") + " more to buy it" + (kind === "chassis" ? "." : ", or find it in a crate.")}
+        </p>
+      </div>
+      {kind === "spark" && !calm && (
+        <button className="secondary" onClick={burst}>
+          <SparklesIcon />
+          Play again
+        </button>
+      )}
+      {price > 0 && (
+        <button className="primary" disabled={!ready} onClick={buy}>
+          {ready ? <BoltIcon /> : <LockIcon />}
+          {"Buy for " + plural(price, "bolt")}
+        </button>
+      )}
+    </Sheet>
+  );
+}
+
 function CrateSheet() {
   const { state, today, write, close, go, extra } = useApp(),
     [phase, setPhase] = useState("closed"),
@@ -397,7 +447,7 @@ function CrateSheet() {
       <div className="prizeText" aria-live="polite">
         {phase === "open" ? (
           <>
-            {found && <span className={"rarity " + found.rarity}>{RARITY_NAMES[found.rarity] + " " + { paint: "paint", lens: "optics", spark: "sparks", accessory: "accessory", ability: "ability", friend: "friend" }[found.kind]}</span>}
+            {found && <span className={"rarity " + found.rarity}>{RARITY_NAMES[found.rarity] + " " + KIND_NAMES[found.kind]}</span>}
             <h3>{found ? found.name : prize.bolts + " bolts"}</h3>
             <p>{found ? "Added to your " + state.look.chassis.name + ", plus " + prize.bolts + " bolts." : state.game.dry >= 2 ? "Your next crate is guaranteed to hold an item." : "Spend them on anything in your collection."}</p>
           </>
@@ -503,4 +553,4 @@ function OddsSheet() {
   );
 }
 
-export { HangarPage, CrateSheet, OddsSheet, Bolts };
+export { HangarPage, CrateSheet, OddsSheet, PreviewSheet, Bolts };

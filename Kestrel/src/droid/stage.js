@@ -113,8 +113,8 @@ function shadow(pen, x, high, wide = 124) {
 }
 
 /* `place` is where the droid lives across the canvas (0..1) and `roam` how far it may wander, `tall` is how many
-   units fit in the height, and `mood` weights the moves. */
-function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, tall = 440, mood = "play", friendSide = -1, still = false }) {
+   units fit in the height, and `mood` weights the moves. `eager` shows its ability right away and often, for previews. */
+function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, tall = 440, mood = "play", friendSide = -1, eager = false, still = false }) {
   const g = canvas.getContext("2d"),
     pen = new Pen(g),
     seeds = Array.from({ length: 6 }, () => Math.random() * 100),
@@ -137,7 +137,7 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     nextBlink = 1.5,
     blinkAt = -9,
     nextMove = 0,
-    nextAbility = between(4, 7),
+    nextAbility = eager ? 0 : between(4, 7),
     nextStroll = between(7, 12),
     lastBob = 0;
   const live = {
@@ -236,7 +236,7 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     // What to do next
     const busy = acts.some((act) => act.k < act.d - FADE) || ability || Math.abs(gap) > 30;
     if (!busy && t > nextMove) {
-      if (age > nextAbility && useAbility()) nextAbility = age + between(13, 21);
+      if (age > nextAbility && useAbility()) nextAbility = age + (eager ? between(6, 8) : between(13, 21));
       else if (age > nextStroll && roam) {
         const far = edge();
         live.goal = live.goal > far * 0.3 ? between(-far, -far * 0.2) : live.goal < -far * 0.3 ? between(far * 0.2, far) : between(-far, far);

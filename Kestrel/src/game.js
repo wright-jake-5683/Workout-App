@@ -49,7 +49,9 @@ const ITEM = Object.fromEntries(ITEMS.map((entry) => [entry.id, entry])),
   UPGRADES = ITEMS.filter((entry) => UPGRADE_KINDS.includes(entry.kind) && RARITIES.includes(entry.rarity)),
   priceOf = (entry) => PRICES[entry.kind]?.[entry.rarity],
   // A chassis also needs a total earned across every chassis. Everything else only needs the bolts.
-  boltsShort = (state, entry) => Math.max(0, (entry.needs || 0) - state.lifetime);
+  boltsShort = (state, entry) => Math.max(0, (entry.needs || 0) - state.lifetime),
+  // Anything can be previewed. Buying takes a price, enough bolts, and for a chassis the total earned.
+  canBuy = (state, entry) => !state.owned.has(entry.id) && priceOf(entry) > 0 && state.bolts >= priceOf(entry) && !boltsShort(state, entry);
 
 const newBuild = (today) => ({ built: today, owned: {}, equipped: {}, earned: 0 }),
   newGame = (today) => ({ since: today, chassis: STARTER.chassis, builds: { [STARTER.chassis]: newBuild(today) }, mark: 0, crates: {}, spent: 0, bonus: 0, dry: 0 });
@@ -283,6 +285,7 @@ export {
   PRICES,
   priceOf,
   boltsShort,
+  canBuy,
   isStarter,
   COLLECTIBLE,
   UPGRADE_CHANCE,

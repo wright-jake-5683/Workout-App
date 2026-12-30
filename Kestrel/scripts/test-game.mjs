@@ -1,7 +1,7 @@
 // Checks the reward rules and the calorie estimate without a browser. Run: npm test
 import assert from "node:assert/strict";
 import { newJournal, newRun, dayView, waterEntry, addDays, energyOut, setMealLogged } from "../src/model.js";
-import { ITEMS, REWARDS, STARTER, priceOf, boltsShort, equipItem, gameState, newGame, openCrate, buyItem, tallyDay, crateStatus } from "../src/game.js";
+import { ITEMS, REWARDS, STARTER, priceOf, boltsShort, canBuy, equipItem, gameState, newGame, openCrate, buyItem, tallyDay, crateStatus } from "../src/game.js";
 import { parseJournal } from "../src/schema.js";
 
 const monday = "2026-12-28",
@@ -58,6 +58,19 @@ assert.ok(Math.min(...upgrades) > Math.max(...style));
 assert.ok(Math.min(...bodies) > Math.max(...upgrades));
 assert.ok(ITEMS.filter((i) => i.kind === "chassis" && i.rarity !== "starter").every((i) => i.needs > 5000));
 assert.ok(boltsShort(state, ITEMS.find((i) => i.id === "chassis-roller")) > 0);
+
+// Buying takes the full price, a chassis its earned total too, and scenes and owned things are never for sale.
+const wallet = (bolts, lifetime = bolts, owned = []) => ({ bolts, lifetime, owned: new Set(owned) }),
+  sale = (id) => ITEMS.find((i) => i.id === id),
+  mint = sale("paint-mint"),
+  roller = sale("chassis-roller");
+assert.ok(!canBuy(wallet(priceOf(mint) - 1), mint));
+assert.ok(canBuy(wallet(priceOf(mint)), mint));
+assert.ok(!canBuy(wallet(priceOf(mint), 0, [mint.id]), mint));
+assert.ok(!canBuy(wallet(priceOf(roller), roller.needs - 1), roller));
+assert.ok(!canBuy(wallet(priceOf(roller) - 1, roller.needs), roller));
+assert.ok(canBuy(wallet(priceOf(roller), roller.needs), roller));
+for (const i of ITEMS.filter((i) => i.kind === "scene" || i.rarity === "starter")) assert.ok(!canBuy(wallet(1e6), i), i.id);
 
 // Crates never hold a chassis or a scene. Daily and Welcome crates stick to paint, optics and sparks.
 for (const kind of ["train", "welcome", "week", "sector"]) {

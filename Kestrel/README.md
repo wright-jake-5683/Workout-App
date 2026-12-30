@@ -57,6 +57,7 @@ Logging earns **bolts** and **crates**, which you use to customize the droid on 
 - Every chassis has its own collection. Whatever you buy or find goes to the chassis in use, and it keeps what it's wearing. A new chassis starts with the basics. Switch back and everything is where you left it. Bolts to spend are shared.
 - Bolts earned with a chassis move it through its own sectors. Each new sector unlocks a scene and a crate with a guaranteed item. A crate's item goes to the chassis in use when you open it.
 - The collection has eight categories: Paint, Optics, Sparks, Scenes, Accessories, Abilities, Friends and Chassis. Paint, optics and sparks cost 180 to 1,800 bolts, accessories, abilities and friends 2,000 to 6,000, and chassis 8,000 to 18,000. A chassis also needs 5,250 to 17,250 bolts earned in total, across every chassis, and is never in a crate. Counting the starter pieces there are 60 paints, 45 optics, 39 sparks, 42 scenes and 8 chassis. Not counting **None**, there are 39 accessories, 27 abilities and 24 friends.
+- Tap anything you don't have to preview it on your droid. You can look at everything, but **Buy** only works once you have enough bolts, and scenes unlock by sector.
 - To add an item, list it in `src/items.js`. Accessories, abilities, friends and chassis are drawn in the file of the same name in `src/droid/`, spark shapes in `src/sparks.js` and scenes in `src/scene.jsx`. Prices are in `src/game.js`.
 - The day count forgives one missed day a week, and rest days count if you log anything.
 

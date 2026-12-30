@@ -5,7 +5,7 @@ import { drawThumb, mountDroid } from "./droid/stage.js";
 
 // The droid is drawn live, so it never repeats itself. It arrives differently on every page load,
 // watches the pointer, reacts to a tap, and holds still when Reduce Motion is on.
-function Droid({ look, page, place = 0.5, roam, tall, mood, friendSide, label }) {
+function Droid({ look, page, place = 0.5, roam, tall, mood, friendSide, eager, label }) {
   const host = useRef(null),
     stage = useRef(null);
   useEffect(() => {
@@ -20,6 +20,7 @@ function Droid({ look, page, place = 0.5, roam, tall, mood, friendSide, label })
       tall,
       mood,
       friendSide,
+      eager,
       still,
       place: typeof place === "function" ? place(box.clientWidth) : place,
     }));

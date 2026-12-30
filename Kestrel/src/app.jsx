@@ -22,7 +22,7 @@ import { todayKey } from "./model.js";
 import { Brand, AppContext, TABS, PageHead, Sheet } from "./ui.jsx";
 import { IS_DEVICE_EDITION, OfflineNotice, prepareOffline } from "./offline.jsx";
 import { TodayPage, BurnSheet } from "./today.jsx";
-import { HangarPage, CrateSheet, OddsSheet } from "./hangar.jsx";
+import { HangarPage, CrateSheet, OddsSheet, PreviewSheet } from "./hangar.jsx";
 import { Celebration } from "./celebrate.jsx";
 import { gameState, newGame } from "./game.js";
 import { DemoProvider } from "./demos/player.jsx";
@@ -32,6 +32,7 @@ const TAB_ICONS = [HouseIcon, DumbbellIcon, WarehouseIcon, UtensilsIcon, ChartNo
     burn: BurnSheet,
     crate: CrateSheet,
     odds: OddsSheet,
+    preview: PreviewSheet,
     intake: IntakeSheet,
     classes: ClassesSheet,
     addClass: ClassEditor,
