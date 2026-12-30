@@ -1,0 +1,958 @@
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Header and navigation */
+.tabToday.bar .topbar .logobutton {
+  visibility: visible;
+}
+nav button {
+  position: relative;
+}
+.crateCount {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #1c120c;
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+}
+@media (min-width: 866px) {
+  .crateCount {
+    position: static;
+  }
+}
+@media (max-width: 865px) {
+  .tabToday.bar,
+  .tabWorkouts.bar {
+    background: #303137;
+  }
+  .topbar {
+    gap: 10px;
+  }
+  .tools {
+    gap: 8px;
+  }
+  nav button {
+    min-width: 0;
+  }
+  .main.tabHangar {
+    padding-top: 0;
+  }
+}
+@media (max-width: 359px) {
+  .bar .quick {
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+  .bar .brand svg {
+    display: none;
+  }
+}
+
+/* Home */
+.homeLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.homeLayout > .stack {
+  gap: 24px;
+  min-width: 0;
+}
+.toToday {
+  font-size: 19px;
+  font-weight: 700;
+}
+.droidCover {
+  width: 100% !important;
+  mask-image: linear-gradient(transparent, #000 9%) !important;
+}
+.droidCover .droidScene {
+  mask-image: linear-gradient(90deg, transparent, #000 34%);
+}
+.droidCover .droidScene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.energyNet {
+  margin: 18px 0 0;
+  font-size: 1.02rem;
+}
+.energyFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 14px;
+  margin-top: 4px;
+}
+.schedule .resume {
+  color: var(--accent);
+  font-weight: 700;
+}
+.strengthPlan {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.strengthPlan p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.phases {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+/* Workouts */
+.planList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.planList .list {
+  display: grid;
+  gap: 0;
+}
+.exerciseLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 0;
+}
+.exerciseLine summary {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0;
+  min-height: 56px;
+}
+.exerciseLine summary strong {
+  display: block;
+  font-size: 1rem;
+}
+.exerciseLine.cleared summary strong {
+  color: var(--mint);
+}
+.exerciseLine details > p {
+  padding: 12px 0 4px;
+  color: #d4d5da;
+}
+.lineTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-bottom: 6px;
+}
+.setButton {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #1d1e21;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.12s ease-out;
+}
+.setButton:active:not(:disabled) {
+  transform: scale(0.9);
+}
+.setButton small {
+  display: inline;
+  color: var(--muted);
+}
+.setButton > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.setButton circle {
+  fill: none;
+  stroke: #4a4b51;
+  stroke-width: 4;
+  transition: stroke 0.2s;
+}
+.setButton circle.lit {
+  stroke: var(--accent);
+}
+.setButton.full {
+  background: var(--mint);
+  color: #11201a;
+  opacity: 1;
+}
+.setButton.full circle {
+  stroke: var(--mint);
+}
+.setButton:disabled:not(.full) {
+  opacity: 0.45;
+}
+.track {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 19px;
+  background: var(--panel);
+}
+.trackLine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.trackLine span {
+  display: flex;
+  gap: 2px;
+}
+.trackLine i {
+  flex: 1;
+  height: 9px;
+  background: var(--track);
+  transition: background 0.2s;
+}
+.trackLine i:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.trackLine i:last-child {
+  border-radius: 0 5px 5px 0;
+}
+.trackLine i:only-child {
+  border-radius: 5px;
+}
+.trackLine i.lit {
+  background: var(--accent);
+}
+.trackLine > svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: #6d6f77;
+}
+.trackLine > svg.ready {
+  color: var(--accent);
+}
+.trackLine > svg.opened {
+  color: var(--mint);
+}
+.moreHelp {
+  margin-top: 40px;
+  display: grid;
+  gap: 14px;
+}
+
+/* Nutrition */
+.nutritionPage {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.tabView:has(.nutritionPage) > .pagehead,
+.tabView:has(.nutritionPage) > .daystrip {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.tabView:has(.nutritionPage.plan) > .daystrip {
+  display: none;
+}
+.daySummary {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--r);
+  background: var(--panel);
+}
+.summaryFoot {
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.fuel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.fuel:disabled {
+  opacity: 1;
+}
+.fuel svg {
+  width: 17px;
+  height: 17px;
+}
+.fuel.ready {
+  color: var(--accent);
+  font-weight: 700;
+}
+.fuel.opened svg {
+  color: var(--mint);
+}
+.mealSection {
+  padding: 16px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+.mealSection:last-child {
+  border: 0;
+}
+.mealSection > .row {
+  min-height: 34px;
+}
+.mealSection > .row h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.12rem;
+}
+.mealSection > .row .muted {
+  font-size: 0.9rem;
+}
+.mealSection > .row .link {
+  margin-left: 12px;
+  min-height: 40px;
+}
+.mealSection > .caption {
+  margin: 2px 0 8px;
+}
+.mealRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mealText {
+  flex: 1;
+  min-width: 0;
+  min-height: 66px;
+  justify-content: flex-start;
+  gap: 13px;
+  text-align: left;
+}
+.mealRow .dish {
+  width: 50px;
+  height: 50px;
+}
+.mealRow .dish svg {
+  width: 20px;
+}
+.mealRow .dish[data-kind="Drink"] {
+  color: var(--mint);
+}
+.mealText strong,
+.mealText small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mealText strong {
+  font-size: 0.98rem;
+  line-height: 1.3;
+}
+.mealText small {
+  margin-top: 2px;
+  font-size: 0.85rem;
+}
+.log .mealRow:not(.logged) .dish {
+  opacity: 0.62;
+}
+.log .mealRow:not(.logged) strong {
+  color: #d3d4d9;
+}
+.mealCheck {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.mealCheck svg {
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  border: 2px solid #64666d;
+  border-radius: 50%;
+  color: transparent;
+  stroke-width: 3;
+}
+.mealCheck.on svg {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #11201a;
+}
+.mealCheck.edit svg {
+  border: 0;
+  padding: 6px;
+  color: var(--muted);
+  stroke-width: 2;
+}
+.water .meter {
+  margin: 6px 0 14px;
+}
+.waterButtons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.waterButtons svg {
+  width: 16px;
+  height: 16px;
+}
+.weekPlan > .caption {
+  margin: 0;
+}
+.weekPlan {
+  display: grid;
+  gap: 4px;
+}
+.planDay {
+  border-bottom: 1px solid var(--line);
+}
+.planDay > div {
+  padding-bottom: 18px;
+}
+.planDay .mealText {
+  min-height: 76px;
+}
+.planHead {
+  width: 100%;
+  min-height: 70px;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.planHead small {
+  display: block;
+  font-weight: 400;
+}
+.planHead > span:first-child {
+  width: 92px;
+  flex: none;
+}
+.planDay.open .planHead strong {
+  color: var(--accent);
+}
+.planDishes {
+  display: flex;
+  flex: 1;
+}
+.planDishes .dish {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--base);
+  margin-left: -8px;
+}
+.planDishes .dish svg {
+  width: 15px;
+}
+.planTotal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.textLink {
+  display: inline;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Game */
+.bolts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffcf5c;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bolts svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.celebration {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+  z-index: 60;
+}
+.celebration::backdrop {
+  display: none;
+}
+.droid {
+  position: absolute;
+  inset: 0;
+}
+.droid canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask: none;
+}
+.hangar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.hangarMain,
+.hangarSide,
+.hangarHero {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.hangarHero {
+  gap: 14px;
+}
+.droidStage {
+  position: relative;
+  height: clamp(290px, 42dvh, 420px);
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(#3b3d45, #27282c);
+}
+.droidStage .droidScene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.stageTop {
+  position: absolute;
+  inset: 14px 14px auto;
+  display: flex;
+  justify-content: space-between;
+}
+.stageTop > span {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  background: #101114cc;
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.streak svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+.crateButton {
+  min-height: 56px;
+}
+.crateButton:disabled {
+  background: var(--panel);
+  color: var(--muted);
+  opacity: 1;
+}
+.crateButton.ready {
+  background: var(--accent);
+}
+.hangarBlock .heading {
+  margin-bottom: 12px;
+}
+.journey {
+  display: grid;
+  gap: 12px;
+}
+.journey small,
+.weekBlock small {
+  display: block;
+  font-weight: 400;
+}
+.journey .next {
+  text-align: right;
+}
+.journey .caption {
+  margin: 0;
+}
+.missions {
+  display: grid;
+}
+.mission {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 18px;
+  gap: 14px;
+  align-items: center;
+  min-height: 72px;
+  padding: 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.mission > i {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #38251e;
+  color: var(--accent);
+}
+.mission.done > i {
+  background: #1d3a30;
+  color: var(--mint);
+}
+.mission strong,
+.mission small {
+  display: block;
+}
+.mission .meter {
+  margin-top: 8px;
+  height: 5px;
+}
+.mission > svg {
+  width: 17px;
+  color: var(--dim);
+}
+.weekBlock .row {
+  gap: 18px;
+}
+.weekDots {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.weekDots i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--track);
+}
+.weekDots .lit {
+  background: var(--accent);
+}
+.segmented.kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.segmented.kinds button {
+  padding-inline: 2px;
+}
+@media (max-width: 420px) {
+  .segmented.kinds button {
+    font-size: 0.78rem;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 359px) {
+  .segmented.kinds button {
+    font-size: 0.7rem;
+  }
+}
+.kindNote {
+  margin: 12px 0 0;
+}
+.kindNote b {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 6px 11px;
+  border-radius: 17px;
+  background: var(--panel);
+  border: 2px solid transparent;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.piece.on {
+  border-color: var(--ink);
+}
+.piece strong {
+  flex: 1;
+}
+.piece small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+.piece small svg {
+  width: 13px;
+  height: 13px;
+}
+.swatch {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--tier, #55575e);
+}
+.locked .swatch {
+  opacity: 0.55;
+}
+.portrait {
+  align-self: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 4px;
+  border-radius: 20px;
+  background: #232429;
+  box-shadow: 0 0 0 2px var(--tier, #55575e);
+}
+.locked .portrait {
+  filter: brightness(0.72);
+}
+.prizeIcon .portrait {
+  width: 150px;
+  height: 150px;
+}
+.piece small:has(.gate) {
+  flex-direction: column;
+  gap: 2px;
+}
+.gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.rare {
+  --tier: #6db3ff;
+}
+.epic {
+  --tier: #b58bff;
+}
+.legendary {
+  --tier: #ffcf5c;
+}
+.sparkSwatch {
+  background: #232429;
+}
+.sceneSwatch {
+  overflow: hidden;
+  background: linear-gradient(#3b3d45, #27282c);
+}
+.sceneSwatch svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.sceneSwatch * {
+  animation: none !important;
+}
+.flake {
+  animation: flake 9s ease-in-out infinite alternate;
+}
+.flake:nth-of-type(3n) {
+  animation-duration: 13s;
+  animation-direction: alternate-reverse;
+}
+.drift {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.bob {
+  animation: bob 5s ease-in-out infinite alternate;
+}
+.rain {
+  animation: rain 0.7s linear infinite;
+}
+@keyframes drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes rain {
+  to {
+    transform: translate(-22px, 75px);
+  }
+}
+@keyframes flake {
+  to {
+    transform: translate(-14px, 34px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flake,
+  .drift,
+  .bob,
+  .rain {
+    animation: none;
+  }
+}
+.crateStage {
+  display: grid;
+  place-items: center;
+  min-height: 270px;
+  border-radius: 24px;
+  background: #232429;
+  border: 2px solid var(--tier, transparent);
+}
+.crateStage .droidStage {
+  width: 100%;
+  height: 290px;
+  border-radius: 22px;
+}
+.crateStage .crateBox svg {
+  width: 190px !important;
+  height: auto !important;
+}
+.crateBox .lid {
+  transform-origin: 50% 100%;
+}
+.closed .crateBox {
+  animation: crateIdle 2.4s ease-in-out infinite;
+}
+.shaking .crateBox {
+  animation: crateShake 0.95s linear;
+}
+.shaking .latch {
+  fill: #ffcf5c;
+}
+@keyframes crateIdle {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  86% {
+    transform: rotate(-3deg);
+  }
+  93% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes crateShake {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  45%,
+  75% {
+    transform: translateX(-7px) rotate(-4deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translateX(7px) rotate(4deg) scale(1.05);
+  }
+}
+.prizeIcon .swatch {
+  width: 120px;
+  height: 120px;
+  margin: 0;
+}
+.prizeIcon > svg {
+  width: 110px;
+  height: 110px;
+  color: #ffcf5c;
+}
+.prizeText {
+  text-align: center;
+}
+.prizeText h3 {
+  margin: 4px 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+}
+.prizeText p {
+  margin: 0;
+  color: var(--muted);
+}
+.rarity {
+  color: var(--tier, var(--muted));
+  font-weight: 700;
+}
+.odds {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.odds th {
+  text-align: left;
+  font-weight: 400;
+  padding: 9px 0;
+}
+.odds th.rarity {
+  font-weight: 700;
+}
+.odds td,
+.odds thead th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.odds tr + tr > * {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 865px) {
+  .homeLayout,
+  .homeLayout > .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+  .hangar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closed .crateBox,
+  .shaking .crateBox {
+    animation: none;
+  }
+}
+
+@media (min-width: 866px) {
+  .tabView:has(.nutritionPage) .day {
+    flex-direction: column;
+    gap: 2px;
+    height: 74px;
+  }
+  .tabView:has(.nutritionPage) .day .ind {
+    position: static;
+  }
+}

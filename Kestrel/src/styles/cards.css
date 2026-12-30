@@ -1,0 +1,626 @@
+/* How cards and the things inside them look. Loaded last: surfaces have no outline, rows are set apart by space
+   instead of lines, and controls are pills. */
+:root {
+  --panel: #18191c;
+  --lift: #232428;
+  --track: #2f3035;
+  --surface: linear-gradient(175deg, #1f2024, #151619);
+  --edge: inset 0 1px 0 #ffffff0f;
+  --r: 32px;
+  --gap: 20px;
+  --pad: 26px;
+}
+@media (max-width: 600px) {
+  :root {
+    --r: 30px;
+    --gap: 16px;
+    --pad: 22px;
+  }
+}
+
+/* Surfaces */
+.panel,
+.daySummary,
+.track {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r);
+  box-shadow: var(--edge);
+}
+.daySummary,
+.track {
+  padding: var(--pad);
+}
+.track {
+  border-radius: 26px;
+  padding: 18px 20px;
+}
+.homeLayout,
+.homeLayout > .stack {
+  gap: var(--gap);
+}
+.sun,
+.droidStage {
+  border-radius: 36px;
+}
+@media (max-width: 600px) {
+  .sun {
+    border-radius: 0 0 38px 38px;
+  }
+}
+.panel .heading h2,
+.daySummary .heading h2 {
+  font-size: 1.18rem;
+  letter-spacing: -0.025em;
+}
+
+/* Rows */
+.schedule + .schedule,
+.settingslist button + button,
+.list > * + *,
+.scheduledClass + .scheduledClass,
+.classChoice + .classChoice,
+.classOptions button + button,
+.intakeRow {
+  border-top: 0;
+}
+.mealSection,
+.planDay,
+.mission {
+  border-bottom: 0;
+}
+.chip,
+.classIcon,
+.mission > i,
+.intakeRow > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+.chip {
+  width: 42px;
+  height: 42px;
+  background: var(--lift);
+  color: var(--muted);
+}
+.chip svg {
+  width: 19px;
+  height: 19px;
+}
+.schedule.row {
+  gap: 14px;
+  width: calc(100% + 20px);
+  max-width: none;
+  min-height: 60px;
+  margin-inline: -10px;
+  padding: 9px 16px 9px 10px;
+  border-radius: 30px;
+}
+.schedule > span {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.schedule > span strong,
+.schedule > span small {
+  display: block;
+}
+.schedule strong {
+  font-size: 0.96rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.schedule > small {
+  font-variant-numeric: tabular-nums;
+}
+.schedule.done .chip {
+  background: #1d3a30;
+  color: var(--mint);
+}
+.schedule.sel {
+  background: #ffffff0f;
+}
+.schedule.sel strong {
+  color: var(--ink);
+}
+.schedule.sel:not(.done) .chip {
+  background: var(--accent);
+  color: #1c120c;
+}
+@media (hover: hover) {
+  .schedule:hover {
+    background: #ffffff0a;
+  }
+}
+.panel:has(.schedule) {
+  padding-bottom: calc(var(--pad) - 9px);
+}
+
+/* Rings */
+.ring {
+  position: relative;
+  flex: none;
+}
+.ring > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+}
+.ring .arc {
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s ease;
+}
+.ring > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Calories in vs. out */
+.energyMain {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 20px;
+}
+.energyMain .ring svg.lucide {
+  width: 24px;
+  height: 24px;
+  color: var(--muted);
+}
+.energyStats {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  min-width: 0;
+}
+.energyStat > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.energyStat > span:before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.energyStat.out > span:before {
+  background: var(--mint);
+}
+.energyStat b {
+  color: var(--ink);
+}
+.energyStat strong {
+  display: block;
+  font-size: 1.9rem;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.energyStat strong small {
+  display: inline;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}
+@media (min-width: 866px) {
+  .energyMain {
+    gap: 40px;
+  }
+  .energyStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .energyStat strong {
+    font-size: 2.3rem;
+  }
+}
+
+/* Goals */
+.goalmain {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.percent {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+.goalcount strong {
+  font-size: 2.3rem;
+}
+.goalfoot {
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff0a;
+}
+.strengthPlan {
+  padding-top: 8px;
+  border: 0;
+}
+.phases li {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.phases li:before {
+  content: "";
+  display: block;
+  height: 8px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.phases li strong {
+  display: block;
+  font-size: 0.88rem;
+}
+.phases .past:before {
+  background: #8a4a2c;
+}
+.phases .now:before {
+  background: var(--accent);
+}
+.phases .now strong {
+  color: var(--ink);
+}
+
+/* Stats */
+.statline {
+  gap: 8px;
+  padding: 4px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.statline > div + div {
+  border-left: 0;
+}
+.statline b {
+  display: block;
+  font-size: 1.75rem;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.statline small {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  letter-spacing: -0.02em;
+}
+.intakeChart i {
+  width: 100%;
+  max-width: 34px;
+  height: 84px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.intakeChart b {
+  border-radius: 14px;
+}
+.intakeChart {
+  gap: 6px;
+}
+
+/* Workouts */
+.setButton {
+  background: var(--panel);
+}
+.setButton circle {
+  stroke: #3a3b41;
+}
+.planList .still,
+.exerciseLine .still {
+  border-radius: 20px;
+}
+.classIcon {
+  width: 46px;
+  height: 46px;
+}
+.classOptions button {
+  border: 0;
+  border-radius: 24px;
+  background: var(--lift);
+  padding: 16px 13px;
+}
+.classOptions strong {
+  font-size: 0.86rem;
+}
+@media (max-width: 865px) {
+  .classOptions strong {
+    font-size: 0.96rem;
+  }
+  .classOptions button {
+    background: none;
+    border-radius: 0;
+    padding: 9px 0;
+  }
+}
+
+/* Day strip */
+.daystrip {
+  gap: 6px;
+}
+.day {
+  flex-direction: column;
+  gap: 4px;
+  height: 78px;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+}
+.day .ind {
+  position: static;
+  height: 8px;
+}
+.day > span:first-child {
+  font-size: 0.8rem;
+}
+.day.now:not(.active) {
+  background: var(--panel);
+}
+
+/* Nutrition */
+.summaryMain {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 6px;
+}
+.summaryMain .ring strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.summaryMain .ring small {
+  font-size: 0.8rem;
+}
+.macroRow {
+  display: grid;
+  flex: 1;
+  gap: 15px;
+  min-width: 0;
+}
+.macroRow .row {
+  margin-bottom: 7px;
+  font-size: 0.9rem;
+}
+.macroRow span {
+  color: var(--muted);
+}
+.macroRow b {
+  font-variant-numeric: tabular-nums;
+}
+.macroRow small {
+  display: inline;
+  font-weight: 400;
+}
+.meter {
+  height: 8px;
+}
+.mealSection {
+  padding: 14px 0 6px;
+}
+.dish,
+.mealRow .dish {
+  border-radius: 50%;
+}
+.mealRow .dish {
+  width: 56px;
+  height: 56px;
+}
+.planDishes .dish {
+  width: 36px;
+  height: 36px;
+}
+.mealhead .dish {
+  border-radius: 30px;
+}
+.waterButtons button {
+  min-height: 50px;
+  border-radius: 25px;
+}
+
+/* Hangar */
+.mission {
+  grid-template-columns: 48px minmax(0, 1fr) 18px;
+  min-height: 76px;
+}
+.mission > i {
+  width: 48px;
+  height: 48px;
+}
+.piece {
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: var(--edge);
+}
+.owner {
+  margin-top: 14px;
+}
+.owner b {
+  color: var(--ink);
+}
+.owner span {
+  color: var(--muted);
+}
+.ownedOnly {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  background: var(--panel);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.ownedOnly[aria-pressed="true"] {
+  background: var(--accent);
+  color: #1c120c;
+}
+.showAll {
+  margin-top: 14px;
+}
+.sceneSwatch {
+  width: 88px;
+  height: 66px;
+  border-radius: 20px;
+}
+.piece .portrait {
+  border-radius: 24px;
+}
+.crateStage,
+.crateStage .droidStage {
+  border-radius: 30px;
+}
+
+/* Controls */
+.segmented {
+  padding: 5px;
+  border-radius: 28px;
+  background: var(--panel);
+}
+.segmented button {
+  border-radius: 24px;
+}
+.segmented button[aria-pressed="true"] {
+  background: #3a3b41;
+  box-shadow: none;
+}
+.segmented.kinds {
+  gap: 6px;
+  padding: 0;
+  background: none;
+}
+.segmented.kinds button {
+  background: var(--panel);
+}
+.segmented.kinds button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #121212;
+}
+.diaryFilters {
+  border-radius: 28px;
+}
+.diaryFilters button {
+  border-radius: 24px;
+}
+.secondary,
+.quick,
+.datebutton,
+.classTrigger,
+.watchDemo,
+.resttimer,
+.classLog {
+  border-radius: 40px;
+}
+.secondary {
+  border: 0;
+  background: #ffffff12;
+}
+.quick,
+.circle {
+  border-color: transparent;
+  background: #ffffff14;
+}
+.circle {
+  border-radius: 50%;
+}
+
+/* Sheets */
+dialog {
+  border: 0;
+  border-radius: 36px;
+  box-shadow: var(--edge), 0 20px 100px #0009;
+}
+@media (max-width: 600px) {
+  dialog,
+  dialog.wide,
+  dialog.demoSheet {
+    border-radius: 34px 34px 0 0;
+  }
+}
+.sheettop {
+  border-bottom: 0;
+  background: #18191cf7;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-color: transparent;
+  border-radius: 18px;
+  background-color: #ffffff0f;
+}
+option {
+  background: #232428;
+}
+.callout,
+.notice,
+.diaryTotals,
+.classResult,
+.moveedit,
+.setblock,
+.offlineNotice,
+.demoSteps button {
+  border-radius: 26px;
+}
+.moveedit,
+.setblock {
+  border: 0;
+  background: var(--lift);
+}
+.recipes button {
+  border-radius: 22px;
+}
+.setcheck {
+  border-radius: 50%;
+}
+.toast {
+  border-radius: 28px;
+}
+.odds :is(th, td) {
+  border-color: #ffffff0d;
+}
+
+/* Small phones */
+@media (max-width: 359px) {
+  .energyMain,
+  .summaryMain {
+    gap: 16px;
+  }
+  .energyMain .ring,
+  .summaryMain .ring {
+    width: 98px !important;
+    height: 98px !important;
+  }
+  .summaryMain .ring strong {
+    font-size: 1.35rem;
+  }
+  .summaryMain .ring small {
+    font-size: 0.7rem;
+  }
+  .energyStat > span,
+  .macroRow .row {
+    font-size: 0.8rem;
+  }
+  .macroRow .row {
+    gap: 4px;
+  }
+  .macroRow b {
+    white-space: nowrap;
+  }
+}

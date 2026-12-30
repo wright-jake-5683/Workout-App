@@ -1,0 +1,299 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		E673013C1B5000900000000A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KestrelApp.swift;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000014 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B5000900000000A;
+		};
+		E673013C1B5000900000000B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = JournalStore.swift;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000015 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B5000900000000B;
+		};
+		E673013C1B50009000000030 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HealthEnergy.swift;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000031 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B50009000000030;
+		};
+		E673013C1B50009000000032 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = Kestrel.entitlements;
+			sourceTree = "<group>";
+		};
+		E673013C1B5000900000000C = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000016 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B5000900000000C;
+		};
+		E673013C1B5000900000000D = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder;
+			path = Web;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000017 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B5000900000000D;
+		};
+		E673013C1B5000900000000E = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000018 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B5000900000000E;
+		};
+		E673013C1B5000900000000F = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000004 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Kestrel.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		E673013C1B50009000000005 = {
+			isa = PBXGroup;
+			children = (
+				E673013C1B50009000000004,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000006 = {
+			isa = PBXGroup;
+			children = (
+				E673013C1B5000900000000A,
+				E673013C1B5000900000000B,
+				E673013C1B50009000000030,
+				E673013C1B5000900000000C,
+				E673013C1B5000900000000D,
+				E673013C1B5000900000000E,
+				E673013C1B5000900000000F,
+				E673013C1B50009000000032,
+			);
+			path = Kestrel;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000003 = {
+			isa = PBXGroup;
+			children = (
+				E673013C1B50009000000006,
+				E673013C1B50009000000005,
+			);
+			sourceTree = "<group>";
+		};
+		E673013C1B5000900000001E = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E673013C1B50009000000014,
+				E673013C1B50009000000015,
+				E673013C1B50009000000031,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E673013C1B5000900000001F = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E673013C1B50009000000020 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E673013C1B50009000000016,
+				E673013C1B50009000000017,
+				E673013C1B50009000000018,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E673013C1B50009000000028 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				SDKROOT = iphoneos;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_VERSION = 5.0;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+			name = Debug;
+		};
+		E673013C1B5000900000002A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Kestrel/Kestrel.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Kestrel/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kestreltraining.journal.personal;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E673013C1B50009000000029 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				SDKROOT = iphoneos;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_VERSION = 5.0;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E673013C1B5000900000002B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Kestrel/Kestrel.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Kestrel/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kestreltraining.journal.personal;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E673013C1B5000900000002F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E673013C1B5000900000002A,
+				E673013C1B5000900000002B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E673013C1B50009000000002 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E673013C1B5000900000002F;
+			buildPhases = (
+				E673013C1B5000900000001E,
+				E673013C1B5000900000001F,
+				E673013C1B50009000000020,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Kestrel;
+			productName = Kestrel;
+			productReference = E673013C1B50009000000004;
+			productType = "com.apple.product-type.application";
+		};
+		E673013C1B5000900000002E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E673013C1B50009000000028,
+				E673013C1B50009000000029,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E673013C1B50009000000001 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					E673013C1B50009000000002 = {
+						CreatedOnToolsVersion = 16.0;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = E673013C1B5000900000002E;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = E673013C1B50009000000003;
+			productRefGroup = E673013C1B50009000000005;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E673013C1B50009000000002,
+			);
+		};
+	};
+	rootObject = E673013C1B50009000000001;
+}
