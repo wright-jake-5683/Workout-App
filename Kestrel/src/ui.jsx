@@ -29,6 +29,7 @@ import {
   weekdayIndex,
   daysBetween,
 } from "./model.js";
+import { TRACKS, activePlan, describeWeek } from "./plans.js";
 
 const TABS = ["Today", "Workouts", "Hangar", "Nutrition", "Progress"],
   AppContext = createContext(null),
@@ -266,11 +267,6 @@ function useMealToggle() {
     toast(r ? "Meal removed from log" : "Logged " + Math.round(foods[n].kcal * foods[n].portions) + " kcal");
   };
 }
-const PLAN_PHASES = [
-  ["Weeks 1–2", "Learn the lifts", 1],
-  ["Weeks 3–6", "Add reps", 3],
-  ["Weeks 7–12", "Add load", 7],
-];
 // Progress as an arc. `arcs` run from the outside in: { from, to } as shares of a full turn.
 function Ring({ size = 92, width = 9, gap = 4, arcs, children, ...rest }) {
   return (
@@ -295,29 +291,39 @@ function Ring({ size = 92, width = 9, gap = 4, arcs, children, ...rest }) {
     </div>
   );
 }
-function StrengthPlan() {
+// The plan in use: its name, description and where the person is in it.
+function PlanSummary() {
   const { book, today, open } = useApp(),
-    week = Math.floor(daysBetween(book.goals.start, today) / 7) + 1,
-    phase = PLAN_PHASES.findLastIndex(([, , from]) => week >= from);
+    { name, summary, track, start } = activePlan(book),
+    phases = TRACKS[track],
+    week = Math.floor(daysBetween(start, today) / 7) + 1,
+    phase = phases.findLastIndex(([, , from]) => week >= from);
   return (
-    <div className="strengthPlan">
+    <div className="planSummary">
       <div className="row">
-        <h3>Kestis strength plan</h3>
+        <h3>{name}</h3>
         {week > 0 && <span className="muted">{"Week " + week}</span>}
       </div>
-      <p>Three full-body gym sessions build your back, shoulders, legs and grip. Easy conditioning days support endurance.</p>
+      {summary && <p>{summary}</p>}
+      <small>{describeWeek(book.plan.gym)}</small>
       <ol className="phases">
-        {PLAN_PHASES.map(([when, name], n) => (
-          <li key={name} className={n < phase ? "past" : n === phase ? "now" : ""} aria-current={n === phase ? "step" : undefined}>
-            <strong>{name}</strong>
+        {phases.map(([when, title], n) => (
+          <li key={title} className={n < phase ? "past" : n === phase ? "now" : ""} aria-current={n === phase ? "step" : undefined}>
+            <strong>{title}</strong>
             <small>{when}</small>
           </li>
         ))}
       </ol>
-      <button className="secondary full" onClick={() => open("guide")}>
-        <BookOpenIcon />
-        How to progress
-      </button>
+      <div className="planActions">
+        <button className="secondary" onClick={() => open("guide")}>
+          <BookOpenIcon />
+          How to progress
+        </button>
+        <button className="secondary" onClick={() => open("newPlan")}>
+          <PlusIcon />
+          New plan
+        </button>
+      </div>
     </div>
   );
 }
@@ -366,7 +372,7 @@ function GoalPanel() {
           How the timeline works
         </button>
       )}
-      {tab === "Today" && <StrengthPlan />}
+      {tab === "Today" && <PlanSummary />}
     </section>
   );
 }
@@ -422,6 +428,12 @@ function WeeklySchedule() {
           </button>
         )}
       </div>
+      {tab === "Workouts" && (
+        <button className="secondary full newPlan" onClick={() => open("newPlan")}>
+          <PlusIcon />
+          New workout plan
+        </button>
+      )}
     </section>
   );
 }

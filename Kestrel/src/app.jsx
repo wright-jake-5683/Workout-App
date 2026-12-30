@@ -16,6 +16,7 @@ import { SettingsSheet, PlanGuide, QuickLog, CalendarSheet } from "./settings.js
 import { GoalSheet, CheckinSheet, BodyGoalSheet, ForecastSheet, WeightHelp, ProgressPage } from "./progress.jsx";
 import { NutritionTargets, MealEditor, MealInfo, NutritionPage } from "./nutrition.jsx";
 import { WorkoutEditor, SessionSheet, WorkoutOptions, WorkoutsPage } from "./workouts.jsx";
+import { NewPlanSheet } from "./new-plan.jsx";
 import { useJournal } from "./journal.js";
 import { todayKey } from "./model.js";
 import { Brand, AppContext, TABS, PageHead, Sheet } from "./ui.jsx";
@@ -45,6 +46,7 @@ const TAB_ICONS = [HouseIcon, DumbbellIcon, WarehouseIcon, UtensilsIcon, ChartNo
     mealinfo: MealInfo,
     work: WorkoutEditor,
     guide: PlanGuide,
+    newPlan: NewPlanSheet,
     log: QuickLog,
     calendar: CalendarSheet,
     session: SessionSheet,

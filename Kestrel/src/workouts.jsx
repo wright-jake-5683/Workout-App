@@ -34,6 +34,7 @@ import {
   clockTime,
   sortedDays,
 } from "./model.js";
+import { INFO } from "./moves.js";
 import { ClassPanel } from "./classes.jsx";
 import { crateStatus } from "./game.js";
 
@@ -286,21 +287,35 @@ const BLANK_MOVE = {
   rest: 90,
   cue: "",
 };
-function WorkoutEditor() {
-  const { d: e, book, write, patch, close, toast } = useApp(),
-    { work, day } = useDay(),
-    [r, d] = useState(work),
-    [f, x] = useState(false),
-    [y, c] = useState(null),
-    [B, S] = useState(""),
-    _ = useRef(null),
-    h = (M) => {
-      d((E) => ({
-        ...E,
-        ...M,
-      }));
-      S("");
-    };
+const EXERCISE_GROUPS = [
+  ["Legs and hips", ["squat", "hinge", "glutes", "calves"]],
+  ["Chest, shoulders and arms", ["chest", "shoulders", "delts", "biceps", "triceps"]],
+  ["Back", ["row", "lat"]],
+  ["Core and grip", ["core", "carry"]],
+  ["Power", ["power"]],
+  ["Cardio", ["steady", "long", "interval", "circuit"]],
+  ["Mobility", ["drill", "hold"]],
+];
+// What still has to be fixed before a workout can be saved, or null. `move` is the exercise to open.
+function workoutProblem(work) {
+  if (!work.title.trim()) return { text: "Name this workout first." };
+  if (work.mode === "Rest") return null;
+  if (!work.minutes || !work.moves.length) return { text: "Add a duration and at least one exercise." };
+  const move = work.moves.findIndex((z) => !z.name.trim() || !z.sets || !z.min || z.max < z.min);
+  return move < 0 ? null : { move, text: "Check exercise " + (move + 1) + ". Add a name and make sure the high target is at least the low target." };
+}
+const tidyWorkout = (work) => (work.mode === "Rest" ? { ...work, minutes: 0, moves: [] } : work);
+// The browser can't point at a field inside a closed exercise, so open the first one it complains about.
+function openInvalidMove(event, setOpenMove) {
+  const details = event.target.closest("details");
+  if (!details) return;
+  setOpenMove(Array.from(event.currentTarget.querySelectorAll("details")).indexOf(details));
+  details.open = true;
+}
+// Name, type, length, notes and exercises. Used for one date and for each day of a custom plan.
+function WorkoutFields({ work: r, change: h, openMove: y, setOpenMove: c }) {
+  const _ = useRef(null),
+    A = r.mode === "Rest";
   function L(M, E) {
     h({
       moves: r.moves.map((z, F) =>
@@ -334,26 +349,266 @@ function WorkoutEditor() {
     });
     c(E);
   }
-  const A = r.mode === "Rest";
+  return (
+    <>
+      <label>
+        Workout name
+        <input
+          value={r.title}
+          required
+          maxLength={46}
+          onChange={(M) =>
+            h({
+              title: M.target.value,
+            })
+          }
+        />
+      </label>
+      <div className="two">
+        <label>
+          Type
+          <select
+            value={r.mode}
+            onChange={(M) =>
+              h({
+                mode: M.target.value,
+              })
+            }
+          >
+            {Object.keys(MODE_ICONS).map((M) => (
+              <option key={M}>{M}</option>
+            ))}
+          </select>
+        </label>
+        {!A && (
+          <label>
+            Minutes
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={360}
+              required
+              value={r.minutes || ""}
+              onChange={(M) =>
+                h({
+                  minutes: +M.target.value,
+                })
+              }
+            />
+          </label>
+        )}
+      </div>
+      <label>
+        Focus or notes
+        <textarea
+          maxLength={450}
+          rows={2}
+          value={r.focus}
+          onChange={(M) =>
+            h({
+              focus: M.target.value,
+            })
+          }
+        />
+      </label>
+      {!A && (
+        <>
+          <h3>Exercises</h3>
+          {r.moves.map((M, E) => (
+            <details key={E} className="moveedit" ref={y === E ? _ : null} open={y === E}>
+              <summary
+                onClick={(z) => {
+                  z.preventDefault();
+                  c(y === E ? null : E);
+                }}
+              >
+                <span>
+                  <strong>{M.name || "New exercise"}</strong>
+                  <small>{prescription(M)}</small>
+                </span>
+                <ChevronDownIcon />
+              </summary>
+              <div className="stack">
+                <label>
+                  Exercise name
+                  <input
+                    maxLength={55}
+                    required
+                    value={M.name}
+                    onChange={(z) =>
+                      L(E, {
+                        name: z.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <div className="two">
+                  <label>
+                    Sets
+                    <input
+                      type="number"
+                      min="1"
+                      max="15"
+                      inputMode="numeric"
+                      value={M.sets || ""}
+                      required
+                      onChange={(z) =>
+                        L(E, {
+                          sets: +z.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Measure
+                    <select
+                      value={M.unit}
+                      onChange={(z) =>
+                        L(E, {
+                          unit: z.target.value,
+                        })
+                      }
+                    >
+                      <option value="reps">Reps</option>
+                      <option value="sec">Seconds</option>
+                      <option value="min">Minutes</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="three">
+                  {["min", "max", "rest"].map((z, F) => (
+                    <label key={F}>
+                      {["Low", "High", "Rest (sec)"][F]}
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={F === 2 ? 0 : 1}
+                        max={3600}
+                        required={F !== 2}
+                        value={M[z] || ""}
+                        placeholder="0"
+                        onChange={(Le) =>
+                          L(E, {
+                            [z]: +Le.target.value,
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <DemoPicker
+                  move={M}
+                  change={(z) =>
+                    L(E, {
+                      demo: z,
+                    })
+                  }
+                />
+                <label>
+                  Form cues
+                  <textarea
+                    maxLength={460}
+                    value={M.cue}
+                    onChange={(z) =>
+                      L(E, {
+                        cue: z.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <div className="row">
+                  <div className="inline">
+                    <button
+                      type="button"
+                      className="circle"
+                      disabled={E === 0}
+                      onClick={() => I(E, E - 1)}
+                      aria-label="Move up"
+                    >
+                      <ChevronUpIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="circle"
+                      disabled={E === r.moves.length - 1}
+                      onClick={() => I(E, E + 1)}
+                      aria-label="Move down"
+                    >
+                      <ChevronDownIcon />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="link danger"
+                    onClick={() => {
+                      h({
+                        moves: r.moves.filter((z, F) => F !== E),
+                      });
+                      c(null);
+                    }}
+                  >
+                    <Trash2Icon />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </details>
+          ))}
+          {r.moves.length < 20 && (
+            <label>
+              Add exercise
+              <select
+                value=""
+                onChange={(M) => {
+                  if (M.target.value) {
+                    v(+M.target.value < 0 ? BLANK_MOVE : EXERCISES[+M.target.value]);
+                  }
+                }}
+              >
+                <option value="">Select an exercise…</option>
+                <option value="-1">Custom exercise</option>
+                {EXERCISE_GROUPS.map(([group, areas]) => (
+                  <optgroup key={group} label={group}>
+                    {EXERCISES.map(
+                      (M, E) =>
+                        areas.includes(INFO[M.name].area) && (
+                          <option key={E} value={E}>
+                            {M.name}
+                          </option>
+                        ),
+                    )}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+function WorkoutEditor() {
+  const { d: e, book, write, patch, close, toast } = useApp(),
+    { work, day } = useDay(),
+    [r, d] = useState(work),
+    [f, x] = useState(false),
+    [y, c] = useState(null),
+    [B, S] = useState(""),
+    h = (M) => {
+      d((E) => ({
+        ...E,
+        ...M,
+      }));
+      S("");
+    };
   function W() {
-    if (!r.title.trim()) {
-      return S("Name this workout first.");
+    const problem = workoutProblem(r);
+    if (problem) {
+      if (problem.move >= 0) c(problem.move);
+      return S(problem.text);
     }
-    if (!A && (!r.minutes || !r.moves.length)) {
-      return S("Add a duration and at least one exercise.");
-    }
-    const M = r.moves.findIndex((z) => !z.name.trim() || !z.sets || !z.min || z.max < z.min);
-    if (!A && M >= 0) {
-      c(M);
-      return S("Check exercise " + (M + 1) + ". Add a name and make sure the high target is at least the low target.");
-    }
-    const E = A
-      ? {
-          ...r,
-          minutes: 0,
-          moves: [],
-        }
-      : r;
+    const E = tidyWorkout(r);
     if (f) {
       write("plan", {
         ...book.plan,
@@ -372,14 +627,7 @@ function WorkoutEditor() {
     <Sheet title="Edit workout" wide>
       <form
         className="stack"
-        onInvalidCapture={(M) => {
-          const E = M.target.closest("details");
-          if (E) {
-            const z = Array.from(M.currentTarget.querySelectorAll("details")).indexOf(E);
-            c(z);
-            E.open = true;
-          }
-        }}
+        onInvalidCapture={(M) => openInvalidMove(M, c)}
         onSubmit={(M) => {
           M.preventDefault();
           W();
@@ -421,233 +669,7 @@ function WorkoutEditor() {
             ))}
           </select>
         </label>
-        <label>
-          Workout name
-          <input
-            value={r.title}
-            required
-            maxLength={46}
-            onChange={(M) =>
-              h({
-                title: M.target.value,
-              })
-            }
-          />
-        </label>
-        <div className="two">
-          <label>
-            Type
-            <select
-              value={r.mode}
-              onChange={(M) =>
-                h({
-                  mode: M.target.value,
-                })
-              }
-            >
-              {Object.keys(MODE_ICONS).map((M) => (
-                <option key={M}>{M}</option>
-              ))}
-            </select>
-          </label>
-          {!A && (
-            <label>
-              Minutes
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={360}
-                required
-                value={r.minutes || ""}
-                onChange={(M) =>
-                  h({
-                    minutes: +M.target.value,
-                  })
-                }
-              />
-            </label>
-          )}
-        </div>
-        <label>
-          Focus or notes
-          <textarea
-            maxLength={450}
-            rows={2}
-            value={r.focus}
-            onChange={(M) =>
-              h({
-                focus: M.target.value,
-              })
-            }
-          />
-        </label>
-        {!A && (
-          <>
-            <h3>Exercises</h3>
-            {r.moves.map((M, E) => (
-              <details key={E} className="moveedit" ref={y === E ? _ : null} open={y === E}>
-                <summary
-                  onClick={(z) => {
-                    z.preventDefault();
-                    c(y === E ? null : E);
-                  }}
-                >
-                  <span>
-                    <strong>{M.name || "New exercise"}</strong>
-                    <small>{prescription(M)}</small>
-                  </span>
-                  <ChevronDownIcon />
-                </summary>
-                <div className="stack">
-                  <label>
-                    Exercise name
-                    <input
-                      maxLength={55}
-                      required
-                      value={M.name}
-                      onChange={(z) =>
-                        L(E, {
-                          name: z.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <div className="two">
-                    <label>
-                      Sets
-                      <input
-                        type="number"
-                        min="1"
-                        max="15"
-                        inputMode="numeric"
-                        value={M.sets || ""}
-                        required
-                        onChange={(z) =>
-                          L(E, {
-                            sets: +z.target.value,
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      Measure
-                      <select
-                        value={M.unit}
-                        onChange={(z) =>
-                          L(E, {
-                            unit: z.target.value,
-                          })
-                        }
-                      >
-                        <option value="reps">Reps</option>
-                        <option value="sec">Seconds</option>
-                        <option value="min">Minutes</option>
-                      </select>
-                    </label>
-                  </div>
-                  <div className="three">
-                    {["min", "max", "rest"].map((z, F) => (
-                      <label key={F}>
-                        {["Low", "High", "Rest (sec)"][F]}
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={F === 2 ? 0 : 1}
-                          max={3600}
-                          required={F !== 2}
-                          value={M[z] || ""}
-                          placeholder="0"
-                          onChange={(Le) =>
-                            L(E, {
-                              [z]: +Le.target.value,
-                            })
-                          }
-                        />
-                      </label>
-                    ))}
-                  </div>
-                  <DemoPicker
-                    move={M}
-                    change={(z) =>
-                      L(E, {
-                        demo: z,
-                      })
-                    }
-                  />
-                  <label>
-                    Form cues
-                    <textarea
-                      maxLength={460}
-                      value={M.cue}
-                      onChange={(z) =>
-                        L(E, {
-                          cue: z.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <div className="row">
-                    <div className="inline">
-                      <button
-                        type="button"
-                        className="circle"
-                        disabled={E === 0}
-                        onClick={() => I(E, E - 1)}
-                        aria-label="Move up"
-                      >
-                        <ChevronUpIcon />
-                      </button>
-                      <button
-                        type="button"
-                        className="circle"
-                        disabled={E === r.moves.length - 1}
-                        onClick={() => I(E, E + 1)}
-                        aria-label="Move down"
-                      >
-                        <ChevronDownIcon />
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="link danger"
-                      onClick={() => {
-                        h({
-                          moves: r.moves.filter((z, F) => F !== E),
-                        });
-                        c(null);
-                      }}
-                    >
-                      <Trash2Icon />
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              </details>
-            ))}
-            {r.moves.length < 20 && (
-              <label>
-                Add exercise
-                <select
-                  value=""
-                  onChange={(M) => {
-                    if (M.target.value) {
-                      v(+M.target.value < 0 ? BLANK_MOVE : EXERCISES[+M.target.value]);
-                    }
-                  }}
-                >
-                  <option value="">Select an exercise…</option>
-                  <option value="-1">Custom exercise</option>
-                  {EXERCISES.map((M, E) => (
-                    <option key={E} value={E}>
-                      {M.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </>
-        )}
+        <WorkoutFields work={r} change={h} openMove={y} setOpenMove={c} />
         {B && <p className="error">{B}</p>}
         <button className="primary">Save workout</button>
       </form>
@@ -1210,4 +1232,4 @@ function SessionSheet() {
   );
 }
 
-export { WorkoutEditor, SessionSheet, WorkoutOptions, WorkoutsPage };
+export { WorkoutFields, workoutProblem, tidyWorkout, openInvalidMove, WorkoutEditor, SessionSheet, WorkoutOptions, WorkoutsPage };

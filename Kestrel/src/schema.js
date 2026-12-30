@@ -111,8 +111,26 @@ const text = z.string().max(8192),
     cm: positive.optional(),
     note: text.optional(),
   }),
+  gymSchema = z.array(workoutSchema).length(7),
+  // The chosen plan's name and description. Missing until someone picks a plan: the starter week has its own.
+  programSchema = z.object({
+    source: z.enum(["character", "goal", "type", "custom"]),
+    name: text,
+    summary: text,
+    track: z.enum(["lift", "skill", "cardio", "mobility", "power"]),
+    start: dayKey,
+  }),
   planSchema = z.object({
-    gym: z.array(workoutSchema).length(7),
+    gym: gymSchema,
+    program: programSchema.optional(),
+    // The plan before this one, for switching back.
+    previous: z
+      .object({
+        gym: gymSchema,
+        program: programSchema.optional(),
+        goal: z.object({ start: dayKey, count: positiveInt.max(365), all: z.boolean() }),
+      })
+      .optional(),
     menu: z.array(z.array(mealSchema).max(25)).length(7),
     classes: z.record(z.string().regex(/^[0-6]$/), classListSchema).optional(),
     extraClasses: z.array(classSchema).optional(),

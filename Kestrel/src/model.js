@@ -1,3 +1,5 @@
+import { MORE_EXERCISES } from "./moves.js";
+
 const MEAL_SLOTS = ["Breakfast", "Lunch", "Dinner", "Snack"],
   WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   liftMove = (e, a, t = 8, l = 12, o = 90, s = "reps", u = 2) => ({
@@ -213,6 +215,7 @@ const MEAL_SLOTS = ["Breakfast", "Lunch", "Dinner", "Snack"],
       10,
       60,
     ),
+    ...MORE_EXERCISES,
   ],
   recipe = (e, a, t, l, o, s, u) => ({
     name: a,
@@ -926,6 +929,7 @@ function weightForecast(e, a) {
 }
 
 export {
+  weeklyCredits,
   endRun,
   fluidMl,
   restingBurn,

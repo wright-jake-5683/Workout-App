@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   ScaleIcon,
   DropletsIcon,
@@ -9,10 +9,12 @@ import {
   TargetIcon,
   FlameIcon,
   BookOpenIcon,
+  CalendarPlusIcon,
   ChevronRightIcon,
 } from "lucide-react";
 import { useApp, Sheet } from "./ui.jsx";
 import { dayView, formatDay, measurementLog, addDays, formatFluid, waterEntry } from "./model.js";
+import { TRACKS, activePlan } from "./plans.js";
 import { CoverSettings } from "./cover.jsx";
 import { JournalBackup } from "./offline.jsx";
 
@@ -126,6 +128,7 @@ function SettingsSheet() {
       </label>
       <div className="settingslist">
         {[
+          ["newPlan", "New workout plan", CalendarPlusIcon],
           ["goal", "Training goal", TargetIcon],
           ["body", "Weight goal", ScaleIcon],
           ["nutrition", "Nutrition targets", FlameIcon],
@@ -146,31 +149,29 @@ function SettingsSheet() {
   );
 }
 function PlanGuide() {
-  const { book } = useApp(),
-    a = measurementLog(book, "kg").at(-1)?.v;
+  const { book, open } = useApp(),
+    a = measurementLog(book, "kg").at(-1)?.v,
+    { name, summary, track } = activePlan(book);
   return (
-    <Sheet title="Kestis training plan" wide>
-      <p>
-        The aim is a lean, athletic build inspired by Cal Kestis. Pulls and carries train your back and grip. Presses and raises
-        develop your shoulders and chest. Leg and core work help you move and stay stable. Your results will be individual.
-      </p>
-      <h3>Weeks 1–2 · Learn the lifts</h3>
-      <p>
-        Start with the three gym days, leaving a day between them. Warm up with 5–10 easy minutes, then practice each movement
-        with little resistance. Use one or two sets and stop with a few good reps left. For a new machine, ask staff to check your
-        setup.
-      </p>
-      <h3>Weeks 3–6 · Add reps</h3>
-      <p>
-        Work toward two sets per lift. For 8–12 reps, try 8 clean reps per set, then add one rep at the next session if you feel
-        ready. Rest for the listed interval or longer if needed.
-      </p>
-      <h3>Weeks 7–12 · Add load gradually</h3>
-      <p>
-        When you can reach the top of the range with good form for two sessions, try the smallest weight increase and return to
-        the low end. If form slips or fatigue persists, use less weight or fewer sets. Stop for pain, dizziness or unusual
-        shortness of breath.
-      </p>
+    <Sheet title={name} wide>
+      {book.plan.program ? (
+        <p>{[summary, "Your results will be individual."].filter(Boolean).join(" ")}</p>
+      ) : (
+        <p>
+          The aim is a lean, athletic build inspired by Cal Kestis. Pulls and carries train your back and grip. Presses and raises
+          develop your shoulders and chest. Leg and core work help you move and stay stable. Your results will be individual.
+        </p>
+      )}
+      {TRACKS[track].map(([when, title, , advice]) => (
+        <Fragment key={title}>
+          <h3>{when + " \xB7 " + title}</h3>
+          <p>{advice}</p>
+        </Fragment>
+      ))}
+      <button className="secondary" onClick={() => open("newPlan")}>
+        <PlusIcon />
+        New workout plan
+      </button>
       <h3>Group classes</h3>
       <p>
         Choose Classes on any day. Add a class alongside the workout, or replace it for the day or each week. Each class logs
@@ -197,7 +198,7 @@ function PlanGuide() {
       <h3>Review every four weeks</h3>
       <p>
         Compare your reps and loads, energy, recovery and optional measurements. You can improve strength and change body
-        composition while weight stays stable. Completing 36 strength sessions is a good point to reassess the plan.
+        composition while weight stays stable. The end of week 12 is a good point to reassess the plan or start a new one.
       </p>
       <div className="references">
         <a target="_blank" rel="noreferrer" href="https://acsm.org/resistance-training-guidelines-update-2026/">

@@ -1,5 +1,5 @@
 // Cache only this edition's public application code and artwork. No journal requests.
-const version = "kestrel-local-ede3eef5da68e722";
+const version = "kestrel-local-07817c36a0ab45ed";
 const list = ["app.html","device.css","device.js","dish-0.webp","dish-1.webp","dish-10.webp","dish-11.webp","dish-2.webp","dish-3.webp","dish-4.webp","dish-5.webp","dish-6.webp","dish-7.webp","dish-8.webp","dish-9.webp","favicon.svg","fonts/BarlowCondensed_700Bold.ttf","fonts/BarlowCondensed_700Bold_Italic.ttf","fonts/DMSans_400Regular.ttf","fonts/DMSans_700Bold.ttf","icon.png","manifest.webmanifest","ridge.webp","small.png","touch.png"];
 const scope = self.registration.scope;
 const urls = list.map(file=>new URL(file,scope).href);

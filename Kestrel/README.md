@@ -1,6 +1,6 @@
 # Kestrel for iPhone
 
-Kestrel includes three beginner gym days, conditioning and recovery days, simple meals, workout timers, a class library, body check-ins and adjustable goals. The plan aims at an athletic build inspired by Cal Kestis. Estimated dates refer to measurable goals like completed sessions. Your starting point, recovery and training history affect results.
+Kestrel includes three beginner gym days, conditioning and recovery days, simple meals, workout timers, a class library, body check-ins and adjustable goals. The starter plan aims at an athletic build inspired by Cal Kestis, and you can create a different one at any time. Estimated dates refer to measurable goals like completed sessions. Your starting point, recovery and training history affect results.
 
 ## Daily food and drink diary
 
@@ -19,9 +19,22 @@ Choose **Nutrition**, then **Log day** or **Plan week**.
 
 Quick picks use rounded estimates from the [FDA fruit nutrition poster](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/raw-fruits-poster-text-version-accessible-version) and [Health Canada food tables](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/nutrient-value-some-common-foods-2008.html). Use packaging for specific brands. Your diary, portions and water goal are included in journal exports.
 
+## Create a workout plan
+
+Tap **New plan** under **Training goals** on Today, or **New workout plan** on Workouts or in Settings. There are four ways to start:
+
+- **Choose your Character** builds a week around a character's physique. Type a name, then adjust the build, up to three areas to emphasize, training days, equipment and experience. About 75 characters are recognised, including nicknames and small typos. For anyone else, pick the closest build and Kestrel still makes the plan. This runs on your device, so it works offline and nothing you type is sent anywhere.
+- **Workout Goal** has five goals, each with a version for a slim, medium or larger body type. The larger versions leave out running and jumping.
+- **Workout Type** has nine styles: strength training, powerlifting, bodybuilding, calisthenics, plyometrics, HIIT, endurance, mobility and functional fitness.
+- **Custom Workout** is a blank week. Name it, describe it, and fill each day from scratch or from a ready-made workout. An unfinished plan is kept until you close the app.
+
+Every plan is shown for review first, and **Edit before starting** opens it in the custom builder. Starting a plan replaces the weekly workouts, and its name, description and phases replace the previous ones in **Training goals**. By default it also starts a new 12-week session goal from today. Your history, meals, classes and any date with its own saved workout stay as they are. **Switch back** on the New workout plan screen returns the last plan and its goal.
+
+To add a character, list it in `src/characters.js`. Exercises are in `src/moves.js`, and the goals, types and plan generator are in `src/plans.js`. Exercises added for these plans have written form cues but no animated demo yet.
+
 ## Guided sets and home screen
 
-**Today** has four cards: the droid and week picker, calories in vs. out, the weekly schedule, and training goals with the Kestis strength plan. Tap a day in the schedule to open its workout. An unfinished workout shows **Resume**.
+**Today** has four cards: the droid and week picker, calories in vs. out, the weekly schedule, and training goals with a description of your current plan. Tap a day in the schedule to open its workout. An unfinished workout shows **Resume**.
 
 **Calories out** is an estimate. Resting burn uses your latest weight at about 22 kcal per kg, or the Mifflin-St Jeor formula once you add height, age and sex under **Improve estimate**. Both add 20% for light movement. Training adds an average for each workout type, scaled to the sets or minutes you log. Without a weight it assumes 75 kg and says it is rough.
 
@@ -133,7 +146,7 @@ npm run build
 npm test
 ```
 
-The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the calorie estimate, the journal format, and clipping in every exercise demo.
+The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, and clipping in every exercise demo.
 
 ## Reference
 

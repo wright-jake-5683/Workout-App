@@ -104,13 +104,13 @@ nav button {
   color: var(--accent);
   font-weight: 700;
 }
-.strengthPlan {
+.planSummary {
   display: grid;
   gap: 14px;
   border-top: 1px solid var(--line);
   padding-top: 20px;
 }
-.strengthPlan p {
+.planSummary p {
   margin: 0;
   color: var(--muted);
   font-size: 0.94rem;
@@ -955,4 +955,87 @@ nav button {
   .tabView:has(.nutritionPage) .day .ind {
     position: static;
   }
+}
+
+/* New workout plan */
+.planSummary > small {
+  margin-top: -6px;
+}
+.planActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+.newPlan {
+  margin: 12px 0 9px;
+}
+.planStep {
+  gap: 21px;
+  outline: none;
+}
+.stepBack {
+  align-self: flex-start;
+  min-height: 36px;
+  margin: -8px 0 -10px;
+}
+.planStep .optionText {
+  flex: 1;
+  min-width: 0;
+}
+.planStep .classChoice > svg {
+  align-self: center;
+  margin-top: 0;
+  color: var(--muted);
+}
+.planStep .classLibrary:empty {
+  display: none;
+}
+.focusChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.focusChips button {
+  min-height: 44px;
+  padding: 0 17px;
+  border-radius: 22px;
+  background: #ffffff0f;
+  color: #ccd0d4;
+  font-size: 0.92rem;
+}
+.focusChips button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #1c120c;
+}
+.weekDays {
+  margin-top: 10px;
+}
+.planWeek > * {
+  min-height: 62px;
+}
+.planWeek summary {
+  padding: 10px 0;
+}
+.planWeek details[open] summary svg {
+  transform: rotate(180deg);
+}
+.planWeek details > p {
+  color: #d4d5da;
+}
+.planWeek ul {
+  margin: 0;
+  padding: 8px 0 14px;
+  list-style: none;
+}
+.planWeek li {
+  padding: 5px 0;
+}
+.planWeek li small {
+  flex: none;
+}
+.planWeek .restDay {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--muted);
 }
