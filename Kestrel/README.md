@@ -44,7 +44,9 @@ On **Workouts**, tap the ring beside an exercise after each set. It fills one se
 
 In guided sets, use the plus and minus buttons or tap a number to type it. The animation is a form guide. It does not count your movements. Tap **All sets & workout notes** to skip ahead, correct entries, write notes, or finish early.
 
-The droid on Today, Workouts and the Hangar is drawn live in code (`src/droid/`), so it isn't a loop. Each time a page opens it arrives a different way, then breathes, looks around, wanders and picks from a shuffled set of moves. Workouts leans on exercises. It watches your pointer and reacts when you tap it. If Reduce Motion is on, it holds a still pose.
+The droid on Today, Workouts and the Hangar is drawn live in code (`src/droid/`), so it isn't a loop. Each time a page opens it arrives a different way, then breathes, looks around, wanders and performs. Every chassis has 50 moves of its own on top of the ones they all share, so Lynx stalks and kneads while Titan stomps. A move doesn't come back until most of the others have played, even after you close the app, and no two performances are quite alike. Workouts leans on exercises. It watches your pointer and reacts when you tap it. If Reduce Motion is on, it holds a still pose.
+
+Each chassis keeps its moves in `src/droid/clips/`. A move is a list of keyframes for each part of the body, and `src/droid/flow.js` runs springs through them so nothing starts or stops dead. `npm test` plays every move and fails if one snaps, puts a hand through the floor, or looks too much like another.
 
 To use your own cover on Today instead, go to **Settings → Home screen video** and choose a short playable video up to 24 MB. A landscape MP4 works well. It loops silently, with a pause button. If Reduce Motion is on, tap play. The video is stored separately in local web storage. It stays out of exported journals and does not sync with your account. Keep your own copy. **Remove cover video** brings the droid back.
 

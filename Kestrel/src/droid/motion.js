@@ -1,10 +1,14 @@
-// How the droid moves. Moves add to a living idle pose with a weight that eases in and out, so any move can
-// follow any other without a cut. The director deals them from a shuffled bag and varies speed and size.
+// The moves every body shares, and the pose they all write to. Moves add to a living idle pose with a weight that
+// eases in and out, so any move can follow any other without a cut. The fifty each chassis has to itself are in clips/.
 import { TAU, clamp, ease, lerp } from "./pen.js";
 
 const rest = () => ({
   y: 0, shift: 0, scale: 1, crouch: 0, squash: 0, rot: 0, flip: 0, spin: 0,
   head: 0, hx: 0, hy: 0, lookX: 0, lookY: 0, lid: 0, happy: 0,
+  // Leaning over planted feet, tipping onto one end, and single feet: lift f and slide s. Walkers use 0 and 1.
+  bx: 0, pitch: 0, f0: 0, f1: 0, f2: 0, f3: 0, s0: 0, s1: 0, s2: 0, s3: 0,
+  // Parts only some bodies have.
+  ant: 0, tail: 0, curl: 0, earL: 0, earR: 0, wing: 0, wingFar: 0, fold: 0, jaw: 0, glow: 0, roll: 0, front: 0,
   arm: 0, long: 0, aL: 0, aR: 0, bL: 0, bR: 0, fL: 0, fR: 0,
   walk: 0, phase: 0, rope: null, bells: 0, bar: 0, zz: 0, notes: 0, alpha: 1,
 });
@@ -295,22 +299,6 @@ const ENTRANCES = {
   } },
 };
 
-// Deals names without repeats, and never starts a new bag with the one it just finished.
-function bag(names, random = Math.random) {
-  let left = [],
-    last = null;
-  return () => {
-    if (!left.length) {
-      left = [...names];
-      for (let i = left.length - 1; i > 0; i--) {
-        const j = Math.floor(random() * (i + 1));
-        [left[i], left[j]] = [left[j], left[i]];
-      }
-      if (left.length > 1 && left.at(-1) === last) left.unshift(left.pop());
-    }
-    return (last = left.pop());
-  };
-}
 // Remembers the last few entrances per page so a reload always brings a different one.
 const memory = {};
 function pickEntrance(page, random = Math.random) {
@@ -332,4 +320,4 @@ function pickEntrance(page, random = Math.random) {
   return pick;
 }
 
-export { rest, MOVES, ENTRANCES, bag, pickEntrance };
+export { rest, MOVES, ENTRANCES, pickEntrance };

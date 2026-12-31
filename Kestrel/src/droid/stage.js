@@ -3,18 +3,23 @@ import { Pen, TAU, clamp, ease, lerp, palette } from "./pen.js";
 import { ABILITIES } from "./abilities.js";
 import { ACCESSORIES } from "./accessories.js";
 import { CHASSIS, eye } from "./chassis.js";
+import { CLIPS } from "./clips/index.js";
+import { Flow, dealer, perform } from "./flow.js";
 import { FRIENDS } from "./friends.js";
-import { ENTRANCES, MOVES, bag, pickEntrance, rest } from "./motion.js";
+import { ENTRANCES, MOVES, pickEntrance, rest } from "./motion.js";
 
 const pick = (table, item, fallback) => table[item?.id?.split("-")[1]] ?? table[fallback],
   between = (a, b) => a + Math.random() * (b - a),
-  FADE = 0.38;
+  FADE = 0.38,
+  // Where each body rests when it tips onto its rear (or, the other way, its front).
+  PIVOT = { scout: 50, roller: 20, skimmer: 0, treads: 92, strider: 120, lynx: 84, titan: 54, wyvern: 44 };
 
 // Draws a droid in pose `p` with its feet at (0, 0).
 function drawDroid(pen, look, p, live, extra = {}) {
   const { g } = pen,
     wearing = pick(ACCESSORIES, look.accessory, "none"),
     { ability } = extra,
+    body = look.chassis?.id.split("-")[1] || "scout",
     c = {
       pen,
       p,
@@ -23,7 +28,7 @@ function drawDroid(pen, look, p, live, extra = {}) {
       t: live.t,
       sway: live.sway,
       lean: live.lean,
-      roll: live.roll,
+      roll: live.roll + p.roll,
       stepDir: live.stepDir,
       height: p.y,
       hands: [],
@@ -46,6 +51,12 @@ function drawDroid(pen, look, p, live, extra = {}) {
     g.translate(0, -150);
     g.rotate(p.flip);
     g.translate(0, 150);
+  }
+  if (p.pitch) {
+    const x = PIVOT[body] * Math.sign(p.pitch);
+    g.translate(x, 0);
+    g.rotate(p.pitch);
+    g.translate(-x, 0);
   }
   g.globalAlpha *= p.alpha;
   ability?.def.back?.(c, ability.k, ability.d, ability.w, live);
@@ -119,9 +130,9 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     pen = new Pen(g),
     seeds = Array.from({ length: 6 }, () => Math.random() * 100),
     names = Object.keys(MOVES),
-    gym = names.filter((name) => MOVES[name].gym),
-    play = names.filter((name) => !MOVES[name].gym),
-    deal = mood === "gym" ? bag([...gym, ...gym.map((name) => name), "hop", "wave", "stretch", "dance", "spin"].filter((n, i, all) => all.indexOf(n) === i)) : bag([...play, "curls", "squats", "rope", "box"]);
+    shared = mood === "gym" ? [...names.filter((name) => MOVES[name].gym), "hop", "wave", "stretch", "dance", "spin"] : [...names.filter((name) => !MOVES[name].gym), "curls", "squats", "rope", "box"],
+    flow = new Flow(),
+    decks = {};
   let width = 1,
     height = 1,
     unit = 1,
@@ -136,8 +147,8 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     pointer = null,
     nextBlink = 1.5,
     blinkAt = -9,
-    nextMove = 0,
-    nextAbility = eager ? 0 : between(4, 7),
+    nextMove = still ? Infinity : 0,
+    nextAbility = eager ? 0 : between(6, 14),
     nextStroll = between(7, 12),
     lastBob = 0;
   const live = {
@@ -147,6 +158,7 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
       speed: 0,
       facing: 0,
       faceGoal: 0,
+      home: 0,
       sway: 0,
       swaySpeed: 0,
       lean: 0,
@@ -164,6 +176,24 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     span = () => width / unit,
     edge = () => span() * roam;
 
+  // Every body has moves of its own, mixed with the ones they all share. "rest" is what it does between exercises.
+  function deck(use) {
+    const body = CLIPS[look.chassis?.id.split("-")[1]] ? look.chassis.id.split("-")[1] : "scout",
+      clips = CLIPS[body];
+    return (decks[use + body] ||= { clips, deal: dealer([...Object.keys(clips).filter((name) => use === "play" || (use === "rest" ? !clips[name].gym : clips[name][use])), ...(use === "tap" ? ["hop", "spin", "wave", "backflip", "shimmy", "bounce"] : use === "rest" ? [] : shared)], use + "-" + body) });
+  }
+  function move(use, name) {
+    const { clips, deal } = deck(use),
+      next = deal();
+    if (!clips[next]) return start(MOVES[next], name || next);
+    // Now and then it turns to face the other way first.
+    if (!name && Math.random() < 0.28) live.home = live.home ? 0 : Math.PI;
+    startClip(clips[next], name || next);
+  }
+  function startClip(clip, name) {
+    const r = perform();
+    acts.push({ clip: true, def: clip, name, k: 0, d: clip.d, r });
+  }
   function start(def, name, seconds) {
     acts.push({
       def,
@@ -198,11 +228,12 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
       want = Math.abs(gap) < 2 ? 0 : clamp(gap * 2.2, -150, 150) * (Math.abs(gap) > 260 ? 1.5 : 1);
     live.speed += (want - live.speed) * Math.min(1, dt * 5);
     live.x += live.speed * dt;
-    live.roll += live.speed * dt;
     if (Math.abs(live.speed) > 24) live.faceGoal = live.speed > 0 ? Math.PI : 0;
-    else if (Math.abs(gap) < 3 && live.faceGoal && t > nextMove - 0.4) live.faceGoal = 0;
+    else if (Math.abs(gap) < 3 && live.faceGoal !== live.home && (t > nextMove - 0.4 || acts.some((act) => act.clip))) live.faceGoal = live.home;
     live.facing += (live.faceGoal - live.facing) * Math.min(1, dt * 7);
     const heading = Math.cos(live.facing) < 0 ? -1 : 1;
+    // Wheels, balls and treads turn the way the droid is going, whichever way it faces.
+    live.roll += live.speed * heading * dt;
     live.lean += (clamp(live.speed / 1100, -0.2, 0.2) * heading - live.lean) * Math.min(1, dt * 6);
     live.phase += (Math.abs(live.speed) * dt) / 19;
     live.stepDir = 1;
@@ -219,13 +250,16 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     p.hy += Math.sin(t * 1.9 - 0.7) * 3.4;
     p.rot += wave(2, 0.39) * 0.022;
     p.shift += wave(3, 0.33) * 4;
+    p.bx += wave(4, 0.42) * 5;
     if (t > gaze.until) gaze = { x: between(-1, 1), y: between(-0.6, 0.6), until: t + between(0.7, 2.8) };
     const watch = pointer && t < pointer.until ? pointer : null,
       seen = watch ? { x: clamp((watch.x - live.x) / 210, -1, 1), y: clamp((watch.y + 240) / 190, -1, 1) } : gaze;
     live.lookX += (seen.x * (watch ? heading : 1) - live.lookX) * Math.min(1, dt * 11);
     live.lookY += (seen.y - live.lookY) * Math.min(1, dt * 11);
-    p.lookX += live.lookX;
-    p.lookY += live.lookY;
+    // A clip that aims the eyes takes over from idle glances, but not from a pointer.
+    const free = watch ? 1 : 1 - flow.own;
+    p.lookX += live.lookX * free;
+    p.lookY += live.lookY * free;
     p.head += live.lookX * 0.035;
     if (t > nextBlink) {
       blinkAt = t;
@@ -236,24 +270,37 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     // What to do next
     const busy = acts.some((act) => act.k < act.d - FADE) || ability || Math.abs(gap) > 30;
     if (!busy && t > nextMove) {
-      if (age > nextAbility && useAbility()) nextAbility = age + (eager ? between(6, 8) : between(13, 21));
+      if (age > nextAbility && useAbility()) nextAbility = age + (eager ? between(6, 8) : between(20, 32));
       else if (age > nextStroll && roam) {
         const far = edge();
         live.goal = live.goal > far * 0.3 ? between(-far, -far * 0.2) : live.goal < -far * 0.3 ? between(far * 0.2, far) : between(-far, far);
         nextStroll = age + between(10, 18);
-      } else {
-        const name = deal();
-        start(MOVES[name], name);
-      }
-      nextMove = t + (Math.random() < 0.35 ? 0 : between(0.4, 1.7));
+      } else move(mood !== "gym" ? "play" : Math.random() < 0.6 ? "gym" : "rest");
+      // Half the time the next move flows straight on. Otherwise it stands and breathes for a moment.
+      const { d = 0 } = acts.at(-1) || {};
+      nextMove = t + d + (Math.random() < 0.5 ? -FADE : between(0.3, 1.8));
     }
     for (const act of acts) {
-      act.k += dt;
+      act.k += dt * (act.clip ? act.r.speed : 1);
+      if (act.clip) {
+        for (const [at, kind, x, y] of act.def.cue || []) if (at > act.k - dt * act.r.speed && at <= act.k) puff(kind, x, y, heading);
+        continue;
+      }
       const { k, d } = act,
         w = act.entrance ? 1 : ease(k / FADE) * ease((d - k) / FADE);
       act.def.run(p, Math.min(k, d), d, w, act.r);
-      if (k >= d && !act.entrance) nextMove = Math.max(nextMove, t + (Math.random() < 0.35 ? 0 : between(0.3, 1.4)));
     }
+    flow.apply(p, acts.filter((act) => act.clip), dt, Math.cos(live.facing));
+    // Feet step and wheels turn whenever a clip carries the droid along.
+    if (p.y < 6 && Math.abs(flow.speed) > 4) {
+      p.walk = clamp(p.walk + Math.abs(flow.speed) / 95);
+      live.phase += (Math.abs(flow.speed) * dt) / 19;
+      if (Math.abs(flow.speed) > Math.abs(live.speed)) live.stepDir = flow.speed * heading > 0 ? -1 : 1;
+    }
+    live.roll += flow.speed * heading * dt;
+    // Loose arms swing behind the body.
+    p.aL -= live.sway * 0.45;
+    p.aR += live.sway * 0.45;
     acts = acts.filter((act) => act.k < act.d);
     if (ability) {
       ability.k += dt;
@@ -265,9 +312,11 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     }
     if (p.runs) live.roll -= dt * 260 * p.runs;
     p.lid = clamp(p.lid);
+    p.lookX = clamp(p.lookX, -1.3, 1.3);
+    p.lookY = clamp(p.lookY, -1.3, 1.3);
 
     // Antennas, scarves and ears trail behind the body.
-    const push = p.head * 0.9 + p.rot * 0.7 + (p.shift + live.x) * 0.008 - p.y * 0.0016,
+    const push = p.head * 0.9 + p.rot * 0.7 + (p.shift + p.bx + live.x) * 0.008 - p.y * 0.0016,
       pull = (push - (live.push ?? push)) / Math.max(dt, 0.004);
     live.push = push;
     live.swaySpeed += (-live.sway * 150 - live.swaySpeed * 8 - clamp(pull, -9, 9) * 5) * dt;
@@ -276,6 +325,30 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
     effects(p, dt);
     moveFriend(p, dt);
     live.pose = p;
+  }
+
+  // Particles a clip calls for. x and y are in the droid's own space, facing left.
+  function puff(kind, x = 0, y = -4, heading) {
+    const p = live.pose || rest(),
+      at = { x: p.shift + x * heading, y: y - p.y },
+      many = { dust: 6, steam: 4, spark: 8, smoke: 5, ember: 9 }[kind] || 1,
+      { eye } = palette(look, live.t);
+    for (let i = 0; i < many; i++) {
+      const near = { x: at.x + between(-14, 14), y: at.y + between(-8, 8) };
+      live.emit(
+        1,
+        {
+          dust: { ...near, x: at.x + between(-60, 60), vx: between(-120, 120), vy: between(6, 44), size: between(6, 12), color: "#8d9099", life: between(0.4, 0.8), grow: 16, alpha: 0.3 },
+          steam: { ...near, vx: between(-46, 46), vy: between(50, 120), size: between(7, 13), color: "#dfe5ee", life: between(0.6, 1.1), grow: 18, alpha: 0.32 },
+          spark: { ...near, vx: between(-210, 210), vy: between(-30, 210), size: between(3, 6), color: i % 2 ? "#ffcf5c" : eye, life: between(0.3, 0.7) },
+          smoke: { ...near, vx: between(-120, -50) * heading, vy: between(10, 60), size: between(8, 15), color: "#8d9099", life: between(0.7, 1.2), grow: 20, alpha: 0.35 },
+          ember: { ...near, vx: between(-340, -150) * heading, vy: between(-40, 60), size: between(6, 13), color: i % 3 ? "#ff7a2e" : "#ffe08a", life: between(0.35, 0.65), grow: 8 },
+          note: { ...at, vx: between(-20, 20), vy: 62, size: 34, color: eye, life: 1.3, text: Math.random() < 0.5 ? "\u266A" : "\u266B" },
+          heart: { ...at, vx: between(-18, 18), vy: 56, size: 30, color: "#ff6f7d", life: 1.4, text: "\u2665" },
+          zz: { ...at, vx: 16, vy: 40, size: 26, color: "#c9d2e6", life: 1.9, text: "z", grow: 9 },
+        }[kind],
+      );
+    }
   }
 
   function effects(p, dt) {
@@ -417,7 +490,12 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
       }
       draw();
     },
-    force: (name) => (acts = []) && start(MOVES[name] || ENTRANCES[name], name),
+    force(name) {
+      const { clips } = deck("play");
+      acts = [];
+      if (clips[name]) startClip(clips[name], name);
+      else start(MOVES[name] || ENTRANCES[name], name);
+    },
     dress(next) {
       const changed = Object.keys(next).find((kind) => next[kind]?.id !== look[kind]?.id);
       look = next;
@@ -435,10 +513,7 @@ function mountDroid(canvas, { look, page = "hangar", place = 0.5, roam = 0.08, t
       pointer = { ...at, until: live.t + 1.6 };
       if (!tapped || still || Math.abs(at.x - live.x) > 140 || acts.some((act) => act.entrance)) return;
       if (ability || acts.some((act) => act.name === "poke")) return;
-      if (!useAbility()) {
-        const name = ["hop", "spin", "wave", "backflip", "shimmy", "bounce"][Math.floor(Math.random() * 6)];
-        start(MOVES[name], "poke");
-      }
+      if (!useAbility()) move("tap", "poke");
     },
     stop() {
       running = false;

@@ -169,22 +169,16 @@ assert.equal(energyOut(weighed, addDays(past, 1), past, undefined, { active: 300
 // Everything on sale has a drawing.
 const { ACCESSORIES, ABILITIES, FRIENDS } = await Promise.all(["accessories", "abilities", "friends"].map((name) => import(`../src/droid/${name}.js`))).then((all) => Object.assign({}, ...all)),
   { CHASSIS } = await import("../src/droid/chassis.js"),
-  { bag, pickEntrance } = await import("../src/droid/motion.js");
+  { pickEntrance } = await import("../src/droid/motion.js");
 for (const [kind, table] of Object.entries({ accessory: ACCESSORIES, ability: ABILITIES, friend: FRIENDS, chassis: CHASSIS }))
   assert.deepEqual(ITEMS.filter((i) => i.kind === kind).map((i) => i.id.slice(kind.length + 1)).sort(), Object.keys(table).sort());
 
 const { SHAPES } = await import("../src/sparks.js");
 for (const { shape } of ITEMS.filter((i) => i.kind === "spark")) assert.ok(SHAPES[shape], shape);
 
-// A page never opens the same way twice running, and moves don't repeat back to back.
+// A page never opens the same way twice running.
 for (let i = 0, last; i < 200; i++) {
   const next = pickEntrance("test");
-  assert.notEqual(next, last);
-  last = next;
-}
-const deal = bag(["a", "b", "c"]);
-for (let i = 0, last; i < 200; i++) {
-  const next = deal();
   assert.notEqual(next, last);
   last = next;
 }
