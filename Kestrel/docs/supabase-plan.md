@@ -1,13 +1,13 @@
 # Supabase backend plan
 
-Status on 2026-12-31: accounts, invites, friends and messages are written and tested against a local stand-in, but have never run on a real Supabase project. Journal sync isn't started. Next: connect a project, below.
+Status on 2026-12-31: accounts, invites, friends, messages and battles are written and tested against a local stand-in, but have never run on a real Supabase project. Journal sync isn't started. Next: connect a project, below.
 
 ## Connect Friends
 
 1. Create the `kestrel-dev` project.
 2. Set up custom SMTP under **Authentication**. The built-in email service only reaches your own team, sends about two emails an hour, and since June 2026 doesn't let new Free projects edit the templates, which step 3 needs.
 3. In **both** the **Magic link** and **Confirm sign up** email templates, replace the link with `{{ .Token }}`. The first is used for people who already have an account, the second for new ones.
-4. Open the SQL editor and run `supabase/migrations/20261231000000_friends.sql`.
+4. Open the SQL editor and run the files in `supabase/migrations` in order: `20261231000000_friends.sql`, then `20270101000000_battles.sql`. If you ran the first one earlier, just run the second.
 5. Under **Authentication > Hooks**, set **Before User Created** to the Postgres function `public.require_invite`. Keep sign-ups allowed: the hook is what makes them invite only. Without it, strangers could create logins, though a login without an invite can't do anything.
 6. Put the project URL and the **publishable** key in `src/backend.js`, then run `npm run build`.
 7. Make your own invite by running `select kestrel.make_invite(null);` in the SQL editor. Use it in Kestrel under **Friends > I have an invite**.

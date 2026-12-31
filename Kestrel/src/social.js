@@ -1,13 +1,15 @@
-// Accounts, friends and messages. The rules live in supabase/migrations; this signs in, calls them and keeps the
+// Accounts, friends, messages and battles. The rules live in supabase/migrations; this signs in, calls them and keeps the
 // latest answer on the device so the Friends page still opens offline. The journal itself is never sent.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GoTrueClient, isAuthRetryableFetchError } from "@supabase/auth-js";
 import { BACKEND } from "./backend.js";
+import { battleReport } from "./battle.js";
 import { parseCard } from "./card.js";
 import { nativeBridge } from "./storage.js";
 
 const ENABLED = !!(BACKEND.url && BACKEND.key),
   SNAPSHOT = "kestrel-friends",
+  DEVICE = "kestrel-device",
   // How often to look for changes while the app is on screen.
   EVERY = { page: 12e3, elsewhere: 6e4, chat: 4e3 },
   SAY = {
@@ -32,6 +34,9 @@ const ENABLED = !!(BACKEND.url && BACKEND.key),
     request_gone: "That request is no longer there.",
     not_friends: "You\u2019re not friends anymore, so you can\u2019t message each other.",
     slow_down: "You\u2019re sending messages too quickly. Wait a moment.",
+    battle_limit: "You already have three battles going. Finish one or take back a challenge first.",
+    already_battling: "You two already have a battle or a challenge waiting.",
+    battle_gone: "That challenge was taken back or has expired.",
     bad_message: "Messages can be up to 2,000 characters.",
   };
 
@@ -99,6 +104,7 @@ async function call(name, args = {}, open = false, again = true) {
     if (error) throw new SocialError(isAuthRetryableFetchError(error) ? "offline" : "signed_out");
     return call(name, args, open, false);
   }
+  if (response.status === 404) throw new SocialError("missing");
   // A paused project or a broken gateway answers with a 5xx.
   throw new SocialError(response.status >= 500 ? "unavailable" : body?.message);
 }
@@ -128,9 +134,20 @@ function newNonce() {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
+// Tells this copy's reports apart from another device's on the same account.
+function deviceId() {
+  try {
+    const id = localStorage.getItem(DEVICE) || newNonce();
+    localStorage.setItem(DEVICE, id);
+    return id;
+  } catch {
+    return (deviceId.spare ||= newNonce());
+  }
+}
+
 /* phase: "off" with no backend, "loading", "out" (signed out), "joining" (email confirmed, no profile yet) or "ready".
    `trouble` is why the last refresh failed; whatever was fetched before stays on screen. */
-function useSocial(card, onPage) {
+function useSocial(card, onPage, book, today) {
   const [user, setUser] = useState(undefined),
     [data, setData] = useState(() => (ENABLED ? snapshot() : null)),
     [trouble, setTrouble] = useState(""),
@@ -147,14 +164,22 @@ function useSocial(card, onPage) {
     refresh = useCallback(async () => {
       const turn = ++latest.current;
       try {
-        const next = await call("my_social");
+        const [next, battles] = await Promise.all([
+          call("my_social"),
+          // Null when the database doesn't have battles yet. Undefined when this one request failed.
+          call("my_battles").catch((error) => (error.code === "missing" ? null : undefined)),
+        ]);
         // A slower, older answer mustn't undo a newer one.
         if (turn !== latest.current) return;
         for (const friend of next.friends || []) friend.card = parseCard(friend.card);
         if (next.me) next.me.card = parseCard(next.me.card);
-        setData(next);
+        for (const battle of battles || []) if (battle.them) battle.them.look = parseCard({ look: battle.them.look }).look;
+        setData((now) => {
+          next.battles = battles === undefined ? now?.battles : battles;
+          keepSnapshot(next.me ? next : null);
+          return next;
+        });
         setTrouble("");
-        keepSnapshot(next.me ? next : null);
       } catch (error) {
         if (turn !== latest.current) return;
         if (error.code === "signed_out") forget();
@@ -203,6 +228,24 @@ function useSocial(card, onPage) {
     return () => clearTimeout(timer);
   }, [userId, mine, shared]);
 
+  // Completed sets, for the battles that are running. Only sent when something changed since the last report.
+  const report = data?.me && book ? battleReport(book, data.battles, today) : null,
+    effort = report && JSON.stringify(report),
+    reported = useRef("");
+  useEffect(() => {
+    if (!userId || !effort || reported.current === userId + effort) return;
+    const timer = setTimeout(async () => {
+      try {
+        await call("report_sets", { device: deviceId(), ...JSON.parse(effort) });
+        reported.current = userId + effort;
+        refresh();
+      } catch {
+        // The next refresh brings this back.
+      }
+    }, 3e3);
+    return () => clearTimeout(timer);
+  }, [userId, effort, data, refresh]);
+
   const act = useCallback(
       async (name, args) => {
         const result = await call(name, args);
@@ -230,6 +273,7 @@ function useSocial(card, onPage) {
     outgoing: me ? data.outgoing : [],
     blocked: me ? data.blocked : [],
     invites: me ? data.invites : [],
+    battles: me ? data.battles : null,
     news: friends.reduce((sum, friend) => sum + friend.unread, 0) + incoming.length,
     trouble,
     refresh,

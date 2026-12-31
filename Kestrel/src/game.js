@@ -257,6 +257,10 @@ function openCrate(state, entry, today, random = Math.random) {
   };
 }
 
+// Adds a battle prize once, however often it's tapped or the page is reloaded. Like bolts from crates it can be spent, but
+// it isn't earned: it doesn't move the sector, and no battle counts it.
+const collectPrize = (game, { id, reward }) => (game.prizes?.[id] != null || !(reward > 0) ? game : { ...game, bonus: game.bonus + reward, prizes: { ...game.prizes, [id]: reward } });
+
 const equipItem = (state, entry, today) => (entry.kind === "chassis" ? swapChassis(state, entry.id, today) : wearItem(state.game, entry)),
   buyItem = (state, entry, today) => ({
     ...(entry.kind === "chassis" ? swapChassis(state, entry.id, today) : wearItem(keepItem(state.game, entry, today), entry)),
@@ -307,5 +311,6 @@ export {
   openCrate,
   buyItem,
   equipItem,
+  collectPrize,
   missions,
 };

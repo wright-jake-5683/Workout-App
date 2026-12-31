@@ -7,7 +7,7 @@
     "watch": "node build.mjs --watch",
     "start": "python3 serve.py",
     "friends:demo": "node scripts/friends-server.mjs",
-    "test": "node scripts/test-game.mjs && node scripts/test-motion.mjs && node scripts/test-stage.mjs && node scripts/test-plans.mjs && node scripts/test-friends.mjs && node scripts/audit-demos.mjs"
+    "test": "node scripts/test-game.mjs && node scripts/test-motion.mjs && node scripts/test-stage.mjs && node scripts/test-plans.mjs && node scripts/test-friends.mjs && node scripts/test-battles.mjs && node scripts/audit-demos.mjs"
   },
   "dependencies": {
     "@supabase/auth-js": "^2.121.0",

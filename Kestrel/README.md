@@ -74,10 +74,26 @@ Friends lets people on Kestrel see each other's droids and profiles and send eac
 - Tap a friend to see their droid, live and dressed as they have it, with their sector, day streak, workouts and bolts earned. These update when they open Kestrel, so a streak that hasn't been updated for a few days is left out.
 - Tap the speech bubble to send a message. New ones arrive within a few seconds in an open chat and within about a minute elsewhere. There are no notifications while Kestrel is closed.
 - **Remove friend** and **Block** delete the conversation for both of you. Someone you block isn't told, and can't find you.
-- Friends see your name, username, droid, sector, day streak, bolts earned and number of workouts. Food, water, weight, measurements, notes and workout details never leave the device.
+- Friends see your name, username, droid, sector, day streak, bolts earned and number of workouts. Food, water, weight, measurements, notes and workout details never leave the device. Battles also send how much effort you plan and complete each day, as a single number.
 - Signing out or deleting your account leaves your journal alone. The account doesn't back up or sync your journal.
 
 Messages aren't end-to-end encrypted: whoever runs the Supabase project can read them in its database.
+
+## Battle
+
+Battle is a contest between two people over 3 days, a week or a month: whoever earns the most from completed sets wins 300, 800 or 4,000 bolts. It uses the Friends account, and like Friends it stays hidden until a Supabase project is connected.
+
+- **New battle** challenges a friend, or finds a random opponent who wants the same length. Random opponents see your name and droid, not your username.
+- It starts the day after both sides are in, so each gets the same number of full days. You can have three going at once.
+- **Only completed sets score.** Crates, prizes, meals, water, classes, check-ins and the bonuses for finishing an exercise or a workout don't.
+- **Sets are weighted by time**, rest included, so a 30-minute walk and a gym session are comparable. The weight lifted isn't used.
+- **People are weighted by how much they train.** Each side's sets are multiplied by between 0.4 and 3, based on the effort their own plan holds on those dates, or their last four weeks if that's more. Finishing your plan is worth about the same whatever the plan is. The number is fixed when the battle is agreed. Extra sets count, up to 200 a day.
+- After the last day, open Kestrel once to send your final sets. The battle ends when both have, or 12 hours after the day has ended everywhere. A draw splits the prize. Giving up or blocking someone hands them the win at the end, if they've completed a set.
+- Collect a prize from **Results**. It can be spent like any bolts but doesn't move your droid's sector.
+
+Scores depend on people logging honestly. The daily limit caps what a false entry can do, but the server can't check that a set really happened.
+
+Effort lives in `src/battle.js`, the screens in `src/battles.jsx`, and the handicap, scores, results and prizes in `supabase/migrations/20270101000000_battles.sql`. Prizes are listed in both places, and `npm test` checks that they match.
 
 ## Exercise demos
 
@@ -163,7 +179,7 @@ npm run build
 npm test
 ```
 
-The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, clipping in every exercise demo, and the Friends database rules, which run in a real Postgres inside Node.
+The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, clipping in every exercise demo, and the Friends and Battle database rules, which run in a real Postgres inside Node.
 
 The Friends screens are in `src/friends.jsx`, sign-in and requests in `src/social.js`, and what friends can see in `src/card.js`. The rules about who may do what are in `supabase/migrations`.
 

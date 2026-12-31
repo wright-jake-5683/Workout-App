@@ -9,6 +9,7 @@ import {
   PlusIcon,
   SettingsIcon,
   WarehouseIcon,
+  SwordsIcon,
 } from "lucide-react";
 import { IntakeSheet } from "./diary.jsx";
 import { ClassesSheet, ClassEditor, ClassLogSheet } from "./classes.jsx";
@@ -25,12 +26,13 @@ import { TodayPage, BurnSheet } from "./today.jsx";
 import { HangarPage, CrateSheet, OddsSheet, PreviewSheet } from "./hangar.jsx";
 import { Celebration } from "./celebrate.jsx";
 import { FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet } from "./friends.jsx";
+import { BattlePage, BattleSheet, NewBattleSheet, AcceptSheet, FairnessSheet, battleNews } from "./battles.jsx";
 import { useSocial } from "./social.js";
 import { makeCard } from "./card.js";
 import { gameState, newGame } from "./game.js";
 import { DemoProvider } from "./demos/player.jsx";
 
-const TAB_ICONS = [HouseIcon, DumbbellIcon, WarehouseIcon, UtensilsIcon, ChartNoAxesCombinedIcon],
+const TAB_ICONS = [HouseIcon, DumbbellIcon, SwordsIcon, WarehouseIcon, UtensilsIcon, ChartNoAxesCombinedIcon],
   SHEETS = {
     burn: BurnSheet,
     crate: CrateSheet,
@@ -61,6 +63,10 @@ const TAB_ICONS = [HouseIcon, DumbbellIcon, WarehouseIcon, UtensilsIcon, ChartNo
     chat: ChatSheet,
     addFriend: AddFriendSheet,
     account: AccountSheet,
+    battle: BattleSheet,
+    newBattle: NewBattleSheet,
+    acceptBattle: AcceptSheet,
+    fairness: FairnessSheet,
   };
 function App() {
   const { book, status, save, retry, resolve } = useJournal(),
@@ -74,7 +80,7 @@ function App() {
     h = useRef(null),
     state = useMemo(() => (book && d ? gameState(book, d) : null), [book, d]),
     card = useMemo(() => (state ? makeCard(book, state, d) : null), [state]),
-    social = useSocial(card, s === "Friends");
+    social = useSocial(card, s === "Friends" || s === "Battle", book, d);
   // Existing journals join the game on first launch. Earlier days aren't counted. Older games get a record per chassis.
   useEffect(() => {
     if (state && !book.game?.builds) save("game", state.game);
@@ -165,6 +171,7 @@ function App() {
       Progress: ProgressPage,
       Hangar: HangarPage,
       Friends: FriendsPage,
+      Battle: BattlePage,
     }[s];
   return (
     <DemoProvider date={n}>
@@ -197,11 +204,19 @@ function App() {
             </button>
             <nav aria-label="Main navigation">
               {TABS.map((z, F) => {
-                const Le = TAB_ICONS[F];
+                const Le = TAB_ICONS[F],
+                  news = z === "Battle" ? battleNews(social, state) : 0;
+                // Battles need a server, like Friends.
+                if (z === "Battle" && social.phase === "off") return null;
                 return (
                   <button key={z} aria-current={z === s ? "page" : undefined} onClick={() => A(z, z === "Today" ? d : undefined)}>
                     <Le />
                     <span>{z}</span>
+                    {news > 0 && (
+                      <b className="crateCount" aria-label={news + (news === 1 ? " battle needs" : " battles need") + " you"}>
+                        {Math.min(9, news)}
+                      </b>
+                    )}
                     {z === "Hangar" && state.crates.length > 0 && (
                       <b className="crateCount" aria-label={state.crates.length + " crates to open"}>
                         {Math.min(9, state.crates.length)}

@@ -173,6 +173,8 @@ const text = z.string().max(8192),
     spent: amount,
     bonus: amount,
     dry: amount.int(),
+    // Battle prizes collected, by battle.
+    prizes: z.record(text, amount).optional(),
   }).refine((game) => !game.builds || (game.mark != null && !!game.builds[game.chassis]), "Unknown chassis"),
   journalSchema = z.object({
     plan: planSchema,

@@ -15,6 +15,7 @@ import {
   UsersRoundIcon,
   ShareIcon,
   LogOutIcon,
+  SwordsIcon,
 } from "lucide-react";
 import { useApp, Sheet } from "./ui.jsx";
 import { Avatar } from "./droid.jsx";
@@ -109,7 +110,7 @@ function Stats({ card }) {
 }
 
 // Signing in with an emailed code. People with an invite go through the same two steps, and their code creates the account.
-function SignIn() {
+function SignIn({ title, lead }) {
   const { state } = useApp(),
     [joining, setJoining] = useState(false),
     [invite, setInvite] = useState(rememberedInvite),
@@ -128,8 +129,8 @@ function SignIn() {
     <div className="friendsIntro">
       <DroidStage look={state.look} page="friends" />
       <div className="stack">
-        <h1>Friends</h1>
-        <p className="muted">See each other’s droids, compare streaks and send messages. Friends never see your food, weight or notes.</p>
+        <h1>{title}</h1>
+        <p className="muted">{lead}</p>
         {sent ? (
           <form
             className="stack"
@@ -354,29 +355,46 @@ function FriendList() {
   );
 }
 
-function FriendsPage() {
-  const { social, state, book, today, open } = useApp();
-  if (social.phase === "out") return <SignIn />;
+// Friends and battles both need an account. This shows the way in until there is one.
+function SocialGate({ title, lead, children }) {
+  const { social } = useApp();
+  if (social.phase === "ready") return children;
+  if (social.phase === "out") return <SignIn title={title} lead={lead} />;
   if (social.phase === "joining") return <Join />;
-  if (social.phase !== "ready") {
-    return (
-      <div className="friendsWait stack">
-        {social.phase === "stuck" ? (
-          <>
-            <p role="alert">{social.trouble}</p>
-            <button className="secondary" onClick={social.refresh}>
-              Try again
-            </button>
-            <button className="link center" onClick={social.signOut}>
-              Sign out
-            </button>
-          </>
-        ) : (
-          <LoaderCircleIcon className="spin" aria-label="Loading" />
-        )}
-      </div>
-    );
-  }
+  return (
+    <div className="friendsWait stack">
+      {social.phase === "stuck" ? (
+        <>
+          <p role="alert">{social.trouble}</p>
+          <button className="secondary" onClick={social.refresh}>
+            Try again
+          </button>
+          <button className="link center" onClick={social.signOut}>
+            Sign out
+          </button>
+        </>
+      ) : (
+        <LoaderCircleIcon className="spin" aria-label="Loading" />
+      )}
+    </div>
+  );
+}
+function OldNews() {
+  const { social } = useApp();
+  return social.trouble ? (
+    <button className="notice" onClick={social.refresh}>
+      {social.trouble + " Showing what was here last time."}
+    </button>
+  ) : null;
+}
+
+const FriendsPage = () => (
+  <SocialGate title="Friends" lead="See each other’s droids, compare streaks and send messages. Friends never see your food, weight or notes.">
+    <FriendsHome />
+  </SocialGate>
+);
+function FriendsHome() {
+  const { state, social, book, today, open } = useApp();
   return (
     <>
       <div className="pagehead row">
@@ -386,11 +404,7 @@ function FriendsPage() {
           Add friend
         </button>
       </div>
-      {social.trouble && (
-        <button className="notice" onClick={social.refresh}>
-          {social.trouble + " Showing what was here last time."}
-        </button>
-      )}
+      <OldNews />
       <div className="hangar">
         <div className="hangarSide">
           <Requests />
@@ -452,6 +466,12 @@ function FriendSheet() {
         <MessageCircleIcon />
         {friend.unread ? "Read " + plural(friend.unread, "new message") : "Message"}
       </button>
+      {social.battles && (
+        <button className="secondary" onClick={() => open("newBattle", -1, friend.id)}>
+          <SwordsIcon />
+          Challenge to a battle
+        </button>
+      )}
       {asking ? (
         <Confirm
           title={(asking === "block" ? "Block " : "Remove ") + friend.name + "?"}
@@ -466,7 +486,7 @@ function FriendSheet() {
           }}
         >
           {"This deletes your messages for both of you." +
-            (asking === "block" ? " They won\u2019t be told, and can\u2019t find you or send you a request." : " You can add each other again later.")}
+            (asking === "block" ? " They won\u2019t be told, and can\u2019t find you or send you a request. If you\u2019re in a battle together, you give it up." : " You can add each other again later.")}
         </Confirm>
       ) : (
         <div className="friendActions">
@@ -826,4 +846,4 @@ function FriendsButton() {
   );
 }
 
-export { FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet };
+export { SocialGate, OldNews, Confirm, Problem, useTask, FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet };

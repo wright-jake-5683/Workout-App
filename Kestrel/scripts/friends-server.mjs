@@ -187,9 +187,47 @@ async function keepDemoCode({ db }, { id, invite }) {
     create trigger never_used before update on kestrel.invites for each row when (new.code_hash = kestrel.hash_code('${DEMO_CODE}')) execute function kestrel.never_used();`);
 }
 
+// Battles start the next day, so the demo brings its own: Robin has one going with everyone who joins, lost one, and
+// accepts any challenge. Sky turns up when someone looks for a random opponent.
+async function runOpponents({ db, rpc, signUp, ownerInvite }, robin) {
+  const code = await ownerInvite(),
+    sky = await signUp("sky@example.com", code),
+    load = { plan: Array(7).fill(9), recent: 0 },
+    day = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA"),
+    greeted = new Set([robin, sky]),
+    past = async (person, start, mine, theirs) => {
+      const { id } = (await db.query("insert into kestrel.battles (days, prize, open, start_day, created_at) values (7, 800, false, $1, $2) returning id", [day(start), day(start - 1)])).rows[0];
+      for (const [side, who, effort] of [[1, robin, theirs], [2, person, mine]])
+        await db.query("insert into kestrel.fighters (battle, side, person, plan, recent, weight, reports) values ($1, $2, $3, $4, 0, 1, $5)", [id, side, who, load.plan, { [randomUUID()]: Object.fromEntries(effort.map((n, i) => [day(start + i), n])) }]);
+    };
+  await rpc(sky, "join_kestrel", { code, handle: "sky", name: "Sky" });
+  await rpc(sky, "publish_card", { card: { look: { chassis: "chassis-wyvern", paint: "paint-violet" }, day: day(0) } });
+  let working = false;
+  setInterval(async () => {
+    if (working) return;
+    working = true;
+    try {
+      for (const { id } of (await db.query("select id from kestrel.profiles")).rows) {
+        if (greeted.has(id)) continue;
+        greeted.add(id);
+        await past(id, -14, [14, 0, 12, 0, 15], [10, 9, 0, 8]);
+        await past(id, -2, [], [9, 7]);
+      }
+      for (const battle of await rpc(robin, "my_battles")) if (battle.status === "waiting" && !battle.sent) await rpc(robin, "accept_battle", { battle: battle.id, ...load, today: day(0) });
+      const waiting = (await db.query("select distinct b.days from kestrel.battles b join kestrel.fighters f on f.battle = b.id where b.open and b.start_day is null and f.person <> $1", [sky])).rows;
+      for (const { days } of waiting) await rpc(sky, "find_battle", { days, ...load, today: day(0) });
+    } catch (error) {
+      if (!/battle_limit|already_battling/.test(error.message)) console.error(error.message);
+    }
+    working = false;
+  }, 2000).unref();
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const server = await serve({ port: Number(process.env.PORT) || 8766, log: console.log });
-  await keepDemoCode(server, await addRobin(server));
+  const robin = await addRobin(server);
+  await keepDemoCode(server, robin);
+  await runOpponents(server, robin.id);
   console.log(`
 Friends demo. Nothing here is real, and it's all gone when you stop it.
 
@@ -198,6 +236,7 @@ Friends demo. Nothing here is real, and it's all gone when you stop it.
      You start out as friends with Robin.
   3. For a second person, open http://localhost:${server.port}, which has its own journal and login.
      Use ${DEMO_CODE} again, or an invite made in the first window.
+  4. Choose Battle. Robin already has one going with you and owes you a prize. Complete sets on Workouts to score.
 `);
 }
 

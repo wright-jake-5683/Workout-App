@@ -31,7 +31,7 @@ import {
 } from "./model.js";
 import { TRACKS, activePlan, describeWeek } from "./plans.js";
 
-const TABS = ["Today", "Workouts", "Hangar", "Nutrition", "Progress"],
+const TABS = ["Today", "Workouts", "Battle", "Hangar", "Nutrition", "Progress"],
   AppContext = createContext(null),
   useApp = () => useContext(AppContext),
   useDay = () => {
