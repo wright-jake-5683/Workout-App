@@ -1,3 +1,4 @@
+import Security
 import SwiftUI
 import UIKit
 import WebKit
@@ -111,6 +112,29 @@ private struct LocalJournalView: UIViewRepresentable {
                 }
                 return
             }
+            if operation.hasPrefix("login") {
+                do {
+                    guard let key = body["key"] as? String, key.hasPrefix("kestrel-login") else {
+                        throw CocoaError(.formatting)
+                    }
+                    switch operation {
+                    case "loginRead":
+                        replyHandler(try LoginStore.read(key) ?? "", nil)
+                    case "loginWrite":
+                        guard let data else { throw CocoaError(.formatting) }
+                        try LoginStore.write(data, for: key)
+                        replyHandler("ok", nil)
+                    case "loginClear":
+                        try LoginStore.clear(key)
+                        replyHandler("ok", nil)
+                    default:
+                        replyHandler(nil, "Unknown login request.")
+                    }
+                } catch {
+                    replyHandler(nil, "Couldn’t access the saved login.")
+                }
+                return
+            }
             if operation.hasPrefix("health") {
                 Task { @MainActor in
                     do {
@@ -172,5 +196,49 @@ private struct LocalJournalView: UIViewRepresentable {
             }
             presenter.present(sheet, animated: true)
         }
+    }
+}
+
+/// The Friends login. It stays in this phone's Keychain, apart from the journal and its backups.
+private enum LoginStore {
+    private static func query(_ key: String) -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "Kestrel login",
+            kSecAttrAccount as String: key
+        ]
+    }
+
+    private static func check(_ status: OSStatus) throws {
+        guard status == errSecSuccess else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+    }
+
+    static func read(_ key: String) throws -> String? {
+        var search = query(key)
+        search[kSecReturnData as String] = true
+        search[kSecMatchLimit as String] = kSecMatchLimitOne
+        var found: CFTypeRef?
+        let status = SecItemCopyMatching(search as CFDictionary, &found)
+        if status == errSecItemNotFound { return nil }
+        try check(status)
+        return (found as? Data).flatMap { String(data: $0, encoding: .utf8) }
+    }
+
+    static func write(_ text: String, for key: String) throws {
+        let value: [String: Any] = [
+            kSecValueData as String: Data(text.utf8),
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        let status = SecItemUpdate(query(key) as CFDictionary, value as CFDictionary)
+        if status == errSecItemNotFound {
+            try check(SecItemAdd(query(key).merging(value) { $1 } as CFDictionary, nil))
+        } else {
+            try check(status)
+        }
+    }
+
+    static func clear(_ key: String) throws {
+        let status = SecItemDelete(query(key) as CFDictionary)
+        if status != errSecItemNotFound { try check(status) }
     }
 }

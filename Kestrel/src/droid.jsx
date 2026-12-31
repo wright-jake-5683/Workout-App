@@ -69,6 +69,12 @@ function Portrait({ entry, look }) {
   useEffect(() => drawThumb(ref.current, { ...plain, [entry.kind]: entry }, entry), [entry.id, look.paint.id, look.lens.id, look.chassis.id]);
   return <canvas ref={ref} className={round ? "swatch" : "portrait"} width={round ? 96 : 176} height={round ? 96 : 176} aria-hidden="true" />;
 }
+// A whole droid as it's dressed, small enough for a list.
+function Avatar({ look }) {
+  const ref = useRef(null);
+  useEffect(() => drawThumb(ref.current, look, look.chassis), Object.values(look).map((item) => item.id));
+  return <canvas ref={ref} className="avatar" width="168" height="168" aria-hidden="true" />;
+}
 // Six bits of a spark in its own colors.
 function SparkSwatch({ entry }) {
   const ref = useRef(null);
@@ -86,4 +92,4 @@ function SparkSwatch({ entry }) {
   return <canvas ref={ref} className="swatch sparkSwatch" width="96" height="96" aria-hidden="true" />;
 }
 
-export { Droid, Portrait, SparkSwatch };
+export { Droid, Avatar, Portrait, SparkSwatch };

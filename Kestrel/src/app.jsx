@@ -24,6 +24,9 @@ import { IS_DEVICE_EDITION, OfflineNotice, prepareOffline } from "./offline.jsx"
 import { TodayPage, BurnSheet } from "./today.jsx";
 import { HangarPage, CrateSheet, OddsSheet, PreviewSheet } from "./hangar.jsx";
 import { Celebration } from "./celebrate.jsx";
+import { FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet } from "./friends.jsx";
+import { useSocial } from "./social.js";
+import { makeCard } from "./card.js";
 import { gameState, newGame } from "./game.js";
 import { DemoProvider } from "./demos/player.jsx";
 
@@ -54,6 +57,10 @@ const TAB_ICONS = [HouseIcon, DumbbellIcon, WarehouseIcon, UtensilsIcon, ChartNo
     options: WorkoutOptions,
     forecast: ForecastSheet,
     weightHelp: WeightHelp,
+    friend: FriendSheet,
+    chat: ChatSheet,
+    addFriend: AddFriendSheet,
+    account: AccountSheet,
   };
 function App() {
   const { book, status, save, retry, resolve } = useJournal(),
@@ -65,7 +72,9 @@ function App() {
     [S, _] = useState(""),
     [extra, setExtra] = useState(undefined),
     h = useRef(null),
-    state = useMemo(() => (book && d ? gameState(book, d) : null), [book, d]);
+    state = useMemo(() => (book && d ? gameState(book, d) : null), [book, d]),
+    card = useMemo(() => (state ? makeCard(book, state, d) : null), [state]),
+    social = useSocial(card, s === "Friends");
   // Existing journals join the game on first launch. Earlier days aren't counted. Older games get a record per chassis.
   useEffect(() => {
     if (state && !book.game?.builds) save("game", state.game);
@@ -155,6 +164,7 @@ function App() {
       Nutrition: NutritionPage,
       Progress: ProgressPage,
       Hangar: HangarPage,
+      Friends: FriendsPage,
     }[s];
   return (
     <DemoProvider date={n}>
@@ -177,6 +187,7 @@ function App() {
           patchDay,
           extra,
           state,
+          social,
         }}
       >
         <header className={"bar tab" + s}>
@@ -205,6 +216,7 @@ function App() {
                 <PlusIcon />
                 Quick log
               </button>
+              <FriendsButton />
               <button className="circle" aria-label="Settings" onClick={() => I("settings")}>
                 <SettingsIcon />
               </button>

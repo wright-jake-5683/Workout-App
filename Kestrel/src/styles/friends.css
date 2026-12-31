@@ -1,0 +1,247 @@
+/* Friends */
+.friendsButton,
+.chatButton {
+  position: relative;
+}
+.friendsButton[aria-current] {
+  background: var(--ink);
+  color: #121212;
+}
+.newsCount {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #1c120c;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+.circle.accept {
+  background: var(--accent);
+  color: #1c120c;
+}
+.friendsWait {
+  min-height: 50dvh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.friendsIntro {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+}
+.problem {
+  color: #ffbd9b;
+}
+.friendRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 76px;
+}
+.friendRow + .friendRow {
+  border-top: 1px solid var(--line);
+}
+.friendOpen {
+  flex: 1;
+  min-width: 0;
+  min-height: 76px;
+  gap: 14px;
+  justify-content: flex-start;
+  text-align: left;
+}
+.friendText {
+  flex: 1;
+  min-width: 0;
+}
+.friendText strong,
+.friendText small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.friendText .unread {
+  color: var(--ink);
+  font-weight: 700;
+}
+.friendRow > .link {
+  display: inline-flex;
+  align-items: center;
+}
+.friendRow > .circle {
+  width: 44px;
+  height: 44px;
+}
+.avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #2b2c32;
+}
+.friendStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.friendStats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 22px;
+  background: #ffffff0a;
+  text-align: center;
+}
+.friendStats dt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.friendStats svg {
+  width: 19px;
+  height: 19px;
+  color: var(--accent);
+}
+.friendStats dd {
+  order: -1;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.friendTitle h3 {
+  font-size: 1.25rem;
+}
+.friendActions {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.friendActions .link {
+  min-height: 44px;
+  color: var(--muted);
+}
+.inviteCode output {
+  color: var(--ink);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  user-select: all;
+}
+
+.confirm {
+  scroll-margin-bottom: 24px;
+}
+
+/* The conversation scrolls, and the box to type in stays put. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: min(620px, 68dvh);
+}
+.chatProfile {
+  align-self: flex-start;
+  margin-top: -14px;
+}
+.chatList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.chatList > :first-child {
+  margin-top: auto;
+}
+.chatEmpty {
+  text-align: center;
+  margin-bottom: auto;
+}
+.chatLine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.chatLine.mine {
+  align-items: flex-end;
+}
+.chatLine p {
+  max-width: 82%;
+  padding: 10px 15px;
+  border-radius: 20px 20px 20px 6px;
+  background: #ffffff14;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chatLine.mine p {
+  border-radius: 20px 20px 6px;
+  background: var(--accent);
+  color: #1c120c;
+}
+.chatLine small {
+  font-size: 0.75rem;
+}
+.chatLine .link {
+  white-space: normal;
+  text-align: right;
+}
+.chatLine .chatDay {
+  align-self: center;
+  margin: 8px 0;
+}
+.chatForm.chatForm {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.chatForm textarea {
+  flex: 1;
+  min-height: 48px;
+  max-height: 130px;
+  resize: none;
+  field-sizing: content;
+}
+.chatForm .circle {
+  width: 48px;
+  height: 48px;
+}
+@media (max-width: 865px) {
+  .friendsIntro {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .friendsIntro .droidStage {
+    height: 230px;
+  }
+}
+@media (max-width: 420px) {
+  .bar:has(.friendsButton) .brand {
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+  }
+  .bar:has(.friendsButton) .brand svg {
+    width: 34px !important;
+  }
+}

@@ -553,4 +553,4 @@ function OddsSheet() {
   );
 }
 
-export { HangarPage, CrateSheet, OddsSheet, PreviewSheet, Bolts };
+export { DroidStage, HangarPage, CrateSheet, OddsSheet, PreviewSheet, Bolts };

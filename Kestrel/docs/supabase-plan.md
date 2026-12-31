@@ -1,6 +1,35 @@
 # Supabase backend plan
 
-Status on 2026-12-30: planning finished, nothing built. Next: install Docker and create `kestrel-dev` (steps 1 and 4).
+Status on 2026-12-31: accounts, invites, friends and messages are written and tested against a local stand-in, but have never run on a real Supabase project. Journal sync isn't started. Next: connect a project, below.
+
+## Connect Friends
+
+1. Create the `kestrel-dev` project.
+2. Set up custom SMTP under **Authentication**. The built-in email service only reaches your own team, sends about two emails an hour, and since June 2026 doesn't let new Free projects edit the templates, which step 3 needs.
+3. In **both** the **Magic link** and **Confirm sign up** email templates, replace the link with `{{ .Token }}`. The first is used for people who already have an account, the second for new ones.
+4. Open the SQL editor and run `supabase/migrations/20261231000000_friends.sql`.
+5. Under **Authentication > Hooks**, set **Before User Created** to the Postgres function `public.require_invite`. Keep sign-ups allowed: the hook is what makes them invite only. Without it, strangers could create logins, though a login without an invite can't do anything.
+6. Put the project URL and the **publishable** key in `src/backend.js`, then run `npm run build`.
+7. Make your own invite by running `select kestrel.make_invite(null);` in the SQL editor. Use it in Kestrel under **Friends > I have an invite**.
+8. Try it in Safari, the Home Screen app and the Xcode app, with two accounts. On the phone, check that the message box stays above the keyboard.
+
+If the app is served by something other than `serve.py`, its Content Security Policy has to allow `connect-src https://*.supabase.co`.
+
+What changed from the plan below:
+
+- **Accounts are optional for now.** Only Friends needs one. Kestrel works as before without it.
+- **Invites are codes, not links.** The code is typed into the app, so there's no join page and no need to settle the web address first (step 2). It also avoids Safari and the Home Screen app having separate sign-ins.
+- **No server functions.** Everything is done by database functions, plus the sign-up hook.
+- **Tables are in a private `kestrel` schema** that the API doesn't expose. The app can only call the functions in the migration.
+
+Switches, for the SQL editor:
+
+```sql
+update kestrel.settings set inviting = false;                                -- stop all invites, including unused ones
+update kestrel.settings set invite_limit = 5;                                -- invites per person
+update kestrel.profiles set can_invite = false where handle = 'someone';     -- stop one person inviting
+update kestrel.profiles set disabled_at = now() where handle = 'someone';    -- lock an account out at once
+```
 
 Kestrel keeps working offline. The journal is saved on the device first, and Supabase holds each user's synced copy.
 
@@ -83,9 +112,9 @@ The sign-in test can start without steps 2 and 3, but invites can't.
 
 - [ ] 10. Turn off open sign-up in Supabase. **You:** create the first account in the dashboard, since it has no inviter.
 - [ ] 11. Add the sign-in screen, offline access after sign-in, sign-out, and in-app account deletion with an offer to export first.
-- [ ] 12. Add a server function that creates and checks invites. It uses up a link only after the email code is confirmed.
-- [ ] 13. Build the join page and **Invite someone**, with a list of open invites.
-- [ ] 14. Test used, expired and cancelled links, and two people using one link at once. Run these on the local copy first.
+- [x] 12. Create and check invites, using one up only after the email code is confirmed. Done in the database.
+- [x] 13. Build **Invite someone**, with a list of open invites. Done with codes, so there's no join page.
+- [ ] 14. Test used, expired and cancelled invites (done in `scripts/test-friends.mjs`), and two people using one at the same moment, which needs a real server.
 
 ### 5. Sync
 
@@ -125,6 +154,8 @@ Once testers join, `kestrel-dev` holds real people's data. Treat it as live, and
 
 - Apps with accounts must offer account deletion inside the app.
 - Apple expects apps without significant account features to work without a login. Sync may justify requiring one, but a reviewer could disagree. They would also need a demo account.
+- Apps where people message each other need a way to block (done) and to **report** someone, plus a published contact (not done).
+- `PrivacyInfo.xcprivacy` and the App Store privacy details have to list email address, name and messages once Friends is on.
 - Publishing needs Apple's paid developer membership.
 
 ## Installing Docker

@@ -65,6 +65,20 @@ Logging earns **bolts** and **crates**, which you use to customize the droid on 
 
 Saves from before each chassis had its own collection load as usual, and those items stay with the Scout. Existing journals join on first launch with a Welcome crate. Earlier days are not counted. Game progress is included in journal exports.
 
+## Friends
+
+Friends lets people on Kestrel see each other's droids and profiles and send each other messages. **It stays hidden until a Supabase project is connected.** See `docs/supabase-plan.md` for the setup. To try it on this computer first, run `npm run friends:demo` and follow what it prints.
+
+- **Joining** takes an invite code from someone already on Kestrel and an email address, which gets a code to type in. There's no password. Whoever invited you becomes your first friend.
+- **Add friend** sends a request to a username, or creates an invite for someone new. Each invite works once, for 7 days, and can be cancelled under **Account**.
+- Tap a friend to see their droid, live and dressed as they have it, with their sector, day streak, workouts and bolts earned. These update when they open Kestrel, so a streak that hasn't been updated for a few days is left out.
+- Tap the speech bubble to send a message. New ones arrive within a few seconds in an open chat and within about a minute elsewhere. There are no notifications while Kestrel is closed.
+- **Remove friend** and **Block** delete the conversation for both of you. Someone you block isn't told, and can't find you.
+- Friends see your name, username, droid, sector, day streak, bolts earned and number of workouts. Food, water, weight, measurements, notes and workout details never leave the device.
+- Signing out or deleting your account leaves your journal alone. The account doesn't back up or sync your journal.
+
+Messages aren't end-to-end encrypted: whoever runs the Supabase project can read them in its database.
+
 ## Exercise demos
 
 Finn, Mira, Jules, Tess, Ren and Nia take turns demonstrating the exercises. The selected date and exercise determine which athlete you see across the plan, thumbnails, guided sets and demos. Each exercise gets a different athlete the next day. Tap **Switch athlete** in an open demo to cycle through the cast without changing playback or camera position. This choice lasts until you close the demo.
@@ -149,7 +163,9 @@ npm run build
 npm test
 ```
 
-The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, and clipping in every exercise demo.
+The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, clipping in every exercise demo, and the Friends database rules, which run in a real Postgres inside Node.
+
+The Friends screens are in `src/friends.jsx`, sign-in and requests in `src/social.js`, and what friends can see in `src/card.js`. The rules about who may do what are in `supabase/migrations`.
 
 ## Reference
 

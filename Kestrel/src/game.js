@@ -301,6 +301,7 @@ export {
   waterTarget,
   tallyDay,
   sectorAt,
+  sectorName,
   gameState,
   crateStatus,
   openCrate,

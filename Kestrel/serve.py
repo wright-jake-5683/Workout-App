@@ -66,6 +66,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          "img-src 'self' data:; media-src 'self' blob:; object-src 'none'; "
+                         "connect-src 'self' https://*.supabase.co; "
                          "frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
         super().end_headers()
 
