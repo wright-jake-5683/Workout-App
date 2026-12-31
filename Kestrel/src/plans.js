@@ -3,6 +3,7 @@
 import { EXERCISES, GYM_WEEK, weeklyCredits } from "./model.js";
 import { INFO, parseDose } from "./moves.js";
 import { BUILDS } from "./characters.js";
+import { warmupFor, warmupMinutes, warmSetsFor } from "./warmup.js";
 
 // How a plan moves forward: [weeks, name, first week, what the guide says].
 const TRACKS = {
@@ -47,15 +48,16 @@ const
   joinWords = (words) => (words.length > 1 ? words.slice(0, -1).join(", ") + " and " + words.at(-1) : (words[0] ?? ""));
 
 // Warm-up, a minute to set up each exercise, then the sets with their rests. Rounded to 5 minutes.
-function estimateMinutes(moves) {
-  const seconds = moves.reduce((sum, move) => {
+// A warm-up set takes about a minute with its short rest.
+function estimateMinutes(session) {
+  const seconds = session.moves.reduce((sum, move) => {
     const mid = (move.min + move.max) / 2,
       work = move.unit === "min" ? mid * 60 : move.unit === "sec" ? mid : mid * 4;
     return sum + move.sets * (work + move.rest) + (move.unit === "min" ? 0 : 45);
   }, 0);
-  return Math.max(10, Math.round((seconds / 60 + (moves.some((move) => move.unit === "min") ? 0 : 5)) / 5) * 5);
+  return Math.max(10, Math.round((seconds / 60 + warmupMinutes(warmupFor(session)) + warmSetsFor(session).flat().length) / 5) * 5);
 }
-const makeDay = (title, mode, focus, moves) => ({ title, mode, minutes: estimateMinutes(moves), focus, moves });
+const makeDay = (title, mode, focus, moves) => ({ title, mode, minutes: estimateMinutes({ mode, moves }), focus, moves });
 
 // Generator
 

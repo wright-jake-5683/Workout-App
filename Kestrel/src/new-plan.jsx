@@ -34,6 +34,7 @@ import {
   startPlan,
   trackFor,
 } from "./plans.js";
+import { warmSetsFor, warmupFor } from "./warmup.js";
 
 const WAYS = [
     ["character", "Choose your Character", "Name a character whose look you want. Kestrel builds a week around that physique.", ClapperboardIcon],
@@ -337,6 +338,8 @@ function PreviewStep({ plan, onStart, onEdit }) {
   const { book, today } = useApp(),
     [newGoal, setNewGoal] = useState(true),
     goal = goalFor(book, plan.gym, today),
+    warmSets = plan.gym.map(warmSetsFor),
+    joinNames = (list) => list.map((item, n) => (n ? item.name.toLowerCase() : item.name)).join(", "),
     kept = keptDates(book, today).length;
   return (
     <>
@@ -358,10 +361,13 @@ function PreviewStep({ plan, onStart, onEdit }) {
               </summary>
               {day.focus && <p>{day.focus}</p>}
               <ul>
+                <li className="row">
+                  <span>{"Warm-up: " + joinNames(warmupFor(day))}</span>
+                </li>
                 {day.moves.map((move, m) => (
                   <li key={m} className="row">
                     <span>{move.name}</span>
-                    <small>{prescription(move)}</small>
+                    <small>{prescription(move) + (warmSets[n][m].length ? " + " + warmSets[n][m].length + " warm-up" : "")}</small>
                   </li>
                 ))}
               </ul>

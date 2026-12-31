@@ -34,6 +34,16 @@
 			isa = PBXBuildFile;
 			fileRef = E673013C1B50009000000030;
 		};
+		E673013C1B50009000000033 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RestAlert.swift;
+			sourceTree = "<group>";
+		};
+		E673013C1B50009000000034 = {
+			isa = PBXBuildFile;
+			fileRef = E673013C1B50009000000033;
+		};
 		E673013C1B50009000000032 = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.entitlements;
@@ -97,6 +107,7 @@
 				E673013C1B5000900000000A,
 				E673013C1B5000900000000B,
 				E673013C1B50009000000030,
+				E673013C1B50009000000033,
 				E673013C1B5000900000000C,
 				E673013C1B5000900000000D,
 				E673013C1B5000900000000E,
@@ -121,6 +132,7 @@
 				E673013C1B50009000000014,
 				E673013C1B50009000000015,
 				E673013C1B50009000000031,
+				E673013C1B50009000000034,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

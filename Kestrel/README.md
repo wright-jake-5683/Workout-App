@@ -40,7 +40,13 @@ To add a character, list it in `src/characters.js`. Exercises are in `src/moves.
 
 In the Xcode app, tap **Use Apple Health** on the card to read active and resting energy from your iPhone and Apple Watch. If logged training is higher than Health's active energy, the logged estimate is used, and the two are never added together. Days without Health data use the estimate above. Kestrel only reads from Health, and the readings stay out of the journal and its exports. The Home Screen app can't access Health.
 
-On **Workouts**, tap the ring beside an exercise after each set. It fills one segment at a time and starts the session for you. Tap an exercise for its cues, demo, **Undo last set**, and **Weight and reps**. After the last set, tap **Finish workout**. **Start workout** opens guided sets instead, one at a time with a rest timer. Both record the same workout.
+On **Workouts**, tap the ring beside an exercise after each set. It fills one segment at a time and starts the session for you. Tap an exercise for its cues, demo, **Undo last set**, and **Weight and reps**. After the last set, tap **Finish workout**. **Start workout** opens guided sets instead, one at a time. Both record the same workout.
+
+Every training day opens with a **Warm-up**: a few easy minutes and two or three moves for the muscles that day uses. Lifts that need them also list **warm-up sets** under their name. Heavy barbell lifts get two or three, most other lifts one, and light or core work none. Lifts later in the day need fewer. They show a share of your working weight, or the weight itself once you have entered a load today or in an earlier session. Tap one when it's done. Warm-ups are saved with the workout but don't count as sets or earn bolts. To change how many an exercise gets, use **Edit → Warm-up sets**. The rules are in `src/warmup.js`.
+
+The **rest timer** starts whenever you tick a set and stays above the navigation on every page. Add or take off 15 seconds, or skip it. It makes a sound when time is up, and the bell turns that off. To time a rest yourself, open an exercise and tap **Start rest**.
+
+In the Xcode app, you also get a **Rest over** notification if the phone is locked or you're in another app. iOS asks for permission the first time you rest. If you said no, turn it on under **iPhone Settings → Notifications → Kestrel**. It follows silent mode and Focus, and with the bell off it arrives without a sound. The Home Screen app can't do this. It keeps the screen on during a rest where the browser allows it, and if you lock the phone the countdown stays correct but there is no sound.
 
 In guided sets, use the plus and minus buttons or tap a number to type it. The animation is a form guide. It does not count your movements. Tap **All sets & workout notes** to skip ahead, correct entries, write notes, or finish early.
 
@@ -149,7 +155,7 @@ npm run build
 npm test
 ```
 
-The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, the calorie estimate, the journal format, and clipping in every exercise demo.
+The build also updates the offline file list and version so installed copies pick up the change. Restart **serve.py** after adding files. The tests cover the game rules, the workout plans, warm-ups and rest, the calorie estimate, the journal format, and clipping in every exercise demo.
 
 ## Reference
 

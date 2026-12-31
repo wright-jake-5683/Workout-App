@@ -254,6 +254,187 @@ nav button {
 .trackLine > svg.opened {
   color: var(--mint);
 }
+/* Warm-ups */
+.warmup {
+  padding: 6px 20px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: var(--edge);
+}
+.warmup > summary {
+  padding: 12px 0;
+}
+.warmup > summary strong {
+  display: block;
+  font-size: 1.18rem;
+  letter-spacing: -0.025em;
+}
+.warmup .list {
+  padding-bottom: 8px;
+}
+.exerciseLine .still svg {
+  transform: none;
+}
+.setButton.drillCheck > svg {
+  position: static;
+  width: 21px;
+  height: 21px;
+  transform: none;
+}
+.drillCheck:not(.full) {
+  box-shadow: inset 0 0 0 4px #3a3b41;
+  color: #6d6f77;
+}
+.warmSets {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.warmSets > span {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.warmSets button {
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 40px;
+  background: #ffffff12;
+  font-size: 0.88rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.warmSets button[aria-pressed="true"] {
+  background: #70d2b026;
+  color: var(--mint);
+}
+.warmSets svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Rest timer */
+.restTimer {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 60px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 24px;
+  background: #3a2b24;
+  color: #ffc6aa;
+}
+.restTimer > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+}
+.restText {
+  flex: 1;
+  min-width: 0;
+}
+.restText strong {
+  display: block;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.restText small {
+  display: block;
+  overflow: hidden;
+  color: #e2c4b5;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.restTimer button {
+  flex: none;
+  min-width: 42px;
+  min-height: 44px;
+  border-radius: 40px;
+  color: inherit;
+  font-size: 0.9rem;
+}
+.restTimer button svg {
+  width: 18px;
+  height: 18px;
+}
+.restTimer .restSkip {
+  padding: 0 14px;
+  background: #ffffff1f;
+  color: #fff;
+}
+.restTimer > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+.restTimer.over {
+  background: #1f3a31;
+  color: #b9f0dc;
+}
+.restTimer.over small {
+  color: #b9f0dc;
+}
+.restTimer.docked {
+  position: fixed;
+  z-index: 7;
+  bottom: calc(24px + var(--safe));
+  left: 50%;
+  width: min(480px, calc(100vw - 24px));
+  translate: -50%;
+  box-shadow: 0 6px 40px #000a;
+}
+.main:has(~ .restTimer.docked) {
+  padding-bottom: 130px;
+}
+.restTimer.docked ~ .toast {
+  bottom: calc(98px + var(--safe));
+}
+/* What's next gets a line of its own on phones. */
+@media (max-width: 600px) {
+  .restTimer {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 12px;
+  }
+  .restText {
+    display: contents;
+  }
+  .restText strong {
+    flex: 1;
+  }
+  .restText small {
+    order: 1;
+    width: 100%;
+    padding-right: 8px;
+  }
+}
+@media (max-width: 865px) {
+  .restTimer.docked {
+    bottom: calc(83px + var(--safe));
+  }
+  .main:has(~ .restTimer.docked) {
+    padding-bottom: calc(202px + var(--safe));
+  }
+  .restTimer.docked ~ .toast {
+    bottom: calc(174px + var(--safe));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .restTimer > i {
+    transition: none;
+  }
+}
 .moreHelp {
   margin-top: 40px;
   display: grid;
