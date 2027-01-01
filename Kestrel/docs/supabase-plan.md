@@ -1,6 +1,129 @@
 # Supabase backend plan
 
-Status on 2026-12-31: `kestrel-dev` exists and answers with its publishable key (step 1). Nothing is built yet. Next: put the app online (step 2) and install Docker (step 4).
+## Progress
+
+Updated 2026-12-31.
+
+| Step | Status |
+|---|---|
+| 1. Supabase project | **Done.** `kestrel-dev` is online and answers with its publishable key. |
+| 2. Web address | **Done.** The app is live at `https://kestreltraining.app` and works offline from the Home Screen. |
+| 3. Sign-in emails | **Done.** Resend sends codes from `mail.kestreltraining.app`. A test code arrived and signed in, a used code was refused, and the `_dmarc` record is live. One check is left: that the email for someone who already has an account also shows a code. |
+| 4. Docker and local copy | **Next.** Docker isn't installed yet. |
+| 5 onward | Not started. The app isn't connected to Supabase yet. |
+| Friends and Battle | **Built, not connected.** Follow [Connect Friends and Battle](#connect-friends-and-battle). It doesn't need step 4. |
+
+**Remember:** open sign-up is still on until step 10, or part C of Connect Friends and Battle if you do that first. The Supabase project has one test user, which can be deleted after the sign-in test.
+
+## Connect Friends and Battle
+
+Friends (profiles, droids and messages) and Battle are built on the `worktree-friends_feature` branch. They've been tested on a stand-in database, but never on `kestrel-dev` or an iPhone. Both stay hidden in the app until part E.
+
+The project, web address and sign-in emails from steps 1 to 3 are already done, and Docker isn't needed. Do the parts in order.
+
+**Good to know first**
+
+- Every push to `main` updates the live app, so push only where it says to.
+- This brings accounts in early, for Friends and Battle only. The rest of Kestrel still works without one, and journals still don't sync.
+- Invites are codes typed into the app, not links, so there's no join page. Each works once, for 7 days. Whoever sent it becomes the new person's first friend.
+- It covers the friends side of steps 7, 8 and 10 to 14. Journal tables and sync (steps 15 to 17) are still to do.
+
+### Part A. Claude: merge the code
+
+1. Merge `main` into `worktree-friends_feature` and resolve the conflicts. Both sides changed the README, this plan, `package.json` and the built files in `Kestrel/Web`. Keep this copy of the plan, and keep both sets of tests in `package.json`.
+2. In `Kestrel/Web/_headers`, add `connect-src 'self' https://YOUR-PROJECT.supabase.co;` to the `Content-Security-Policy` line, using the real Project URL. Without it, the live site blocks every request to Supabase. `serve.py` already allows it on this computer.
+3. Run `npm install`, because the branch adds two packages, then `npm run build` and `npm test`.
+4. Merge the branch into `main`. It's safe to push at this point, because Friends and Battle are still hidden.
+
+- [ ] **Done when:** the tests pass and the live app works as before.
+
+### Part B. You: create the database tables
+
+1. In the Supabase dashboard, open `kestrel-dev` → **SQL Editor** and start a new query.
+2. Paste in all of `supabase/migrations/20261231000000_friends.sql` and run it.
+3. Do the same with `supabase/migrations/20270101000000_battles.sql`. The order matters, because Battle builds on Friends.
+
+Run each file once. If one shows an error, stop and send Claude the message. Running it again will say things "already exist".
+
+The tables are in a schema called `kestrel`, not `public`, so choose it in the **Table Editor** to see them. Supabase's Security Advisor may warn that signed-in users can call `SECURITY DEFINER` functions. That's how this is designed: the app can't touch the tables, only these functions, and each one checks who is asking.
+
+- [ ] **Done when:** the `kestrel` schema lists `profiles`, `invites`, `friendships`, `blocks`, `messages`, `settings`, `battles` and `fighters`.
+
+### Part C. You: make sign-up invite only
+
+1. Open **Authentication → Hooks** and add a **Before User Created** hook.
+2. Choose **Postgres** as the type, schema `public` and function `require_invite`, then turn it on.
+3. Leave **Allow new users to sign up** on. This replaces turning it off in step 10: the hook refuses anyone without a working invite, but with sign-ups off, invited people couldn't join either.
+
+- [ ] **Done when:** Claude asks for a code for a new email address without an invite, and Supabase refuses.
+
+### Part D. You: make your own invite
+
+Nobody can invite you, so make the first code in the **SQL Editor**:
+
+```sql
+select kestrel.make_invite(null);
+```
+
+Copy the code it shows. Only a scrambled version is stored, so it can't be shown again, but you can always make another. You need it even if you use the email of the existing test user.
+
+- [ ] **Done when:** you have a code like `ABCDE-FGHJK`.
+
+### Part E. Claude: switch it on
+
+1. Get the **Project URL** and **publishable key** from **Connect** in the dashboard. Never use the secret key or database password.
+2. Put both in `src/backend.js`, then run `npm run build`.
+3. **You:** run `npm start`, open `http://127.0.0.1:8765/app.html`, choose **Friends → I have an invite**, and join with the code from part D. This uses the real project, so the email is real too.
+4. When that works, commit and push to `main`. The live app now shows Friends and Battle.
+
+- [ ] **Done when:** you've joined on this computer, and Friends shows at `https://kestreltraining.app`.
+
+### Part F. You: test with two accounts
+
+Use a second email address of your own. Create its invite in the app under **Friends → Add friend**.
+
+- [ ] Both people see each other's droid and profile.
+- [ ] Messages arrive both ways.
+- [ ] Sign out and back in. This email uses the other template, so it finishes the last check from step 3.
+- [ ] One person challenges the other to a 3-day battle. It starts the next day, and completed sets change the score.
+- [ ] On an iPhone, in Safari and in the Home Screen app, the message box stays above the keyboard. They have separate sign-ins, so sign in to each.
+- [ ] The Xcode app builds, and you're still signed in after closing it. Its Keychain code has never been compiled.
+
+**Before inviting anyone else,** finish backups (step 18), and write the privacy policy (step 20). Messages aren't end-to-end encrypted, so anyone with access to the Supabase project can read them.
+
+### If something goes wrong
+
+| Problem | What to check |
+|---|---|
+| No Friends button or Battle tab | `src/backend.js` is empty, or `npm run build` wasn't run after filling it in. On a phone, close the app fully and open it again to get the new version. |
+| "You're offline" on the live site, but fine on this computer | `_headers` doesn't allow the Project URL (part A) |
+| "That invite doesn't work" | It was used, cancelled or is over 7 days old. Make another. |
+| "Something went wrong" when asking for a code | Look at the Auth logs. The hook may point to the wrong function (part C). |
+| Battle says it isn't available | The second SQL file hasn't been run (part B) |
+| "Friends is unavailable right now" | The project may be paused. Resume it from the dashboard. |
+| No email, or a link instead of a code | See the table in step 3 |
+
+### Switches
+
+Run these in the **SQL Editor** when you need them:
+
+```sql
+-- Stop all invites, including unused ones people have sent. Set it to true to allow them again.
+update kestrel.settings set inviting = false;
+
+-- Limit how many invites each person gets
+update kestrel.settings set invite_limit = 5;
+
+-- Stop one person from inviting
+update kestrel.profiles set can_invite = false where handle = 'their_username';
+
+-- Lock an account out right away. Set it to null to let them back in.
+update kestrel.profiles set disabled_at = now() where handle = 'their_username';
+```
+
+**When the local copy is set up (step 4):** the two SQL files will already be in `supabase/migrations`. Since they were run by hand, Claude has to mark them as already applied on `kestrel-dev` before pushing any database change, or Supabase will try to run them again.
+
+## Overview
 
 Kestrel keeps working offline. The journal is saved on the device first, and Supabase holds each user's synced copy.
 
@@ -62,7 +185,7 @@ The join page is on the web because a link can't open the Home Screen app, and S
 
 ### 1. Set up
 
-Steps 1 and 4 are enough to start the sign-in test. Steps 2 and 3 can wait until then, but both are needed before inviting anyone. Both use the `kestreltraining.app` domain.
+Do all four steps before the sign-in test. Step 3 has to come first because the test needs emailed codes. Steps 2 and 3 both use the `kestreltraining.app` domain.
 
 #### Step 1. You: create the `kestrel-dev` project
 
@@ -115,20 +238,97 @@ After that, every push to `main` updates the live app, so keep unfinished work o
 
 Use only `kestreltraining.app` for a real journal. The `workers.dev` test address keeps a separate one. To move an existing journal, export it from the old app and import it in the new one.
 
-- [ ] **Done when:** the app opens at `https://kestreltraining.app` and works offline from the Home Screen.
+- [x] **Done when:** the app opens at `https://kestreltraining.app` and works offline from the Home Screen.
 
-#### Step 3. You: connect an email service
+#### Step 3. You: connect Resend to send sign-in codes
 
-Kestrel signs people in by emailing them a 6-digit code, so something has to send those emails. Supabase's built-in sender is only for testing: it sends about 2 emails an hour, and only to members of your Supabase organization.
+Kestrel signs people in by emailing them a 6-digit code. [Resend](https://resend.com) is the service that will send those emails, from an address on your own domain.
 
-1. Create an account with an email service. Resend is one option; its free plan allows 100 emails a day and 3,000 a month.
-2. Add `kestreltraining.app` there. The service gives you a few DNS records, which are settings you paste into the domain's DNS page in Cloudflare. They prove you own the domain and help keep the codes out of spam.
-3. In Supabase, open the project's authentication email settings and turn on **custom SMTP**. SMTP is the standard way for one system to send email through another. Enter the host, port, username and password from the email service. Treat that password like the secret key.
-4. Check **Authentication → Rate Limits**. Supabase starts custom SMTP at 30 emails an hour, and you can raise it.
+**Do this before the sign-in test.** Supabase's built-in sender can't be used, for two reasons:
 
-**Why the limits matter:** every sign-up and every new sign-in uses at least one email. At 100 a day, no more than 100 people can join or sign in that day.
+- On Free projects created since June 3, 2026, you can't edit the email text while using the built-in sender. Supabase's emails contain a link unless you edit them to show a code.
+- It sends only about 2 emails an hour, and only to members of your Supabase organization.
 
-- [ ] **Done when:** a code arrives at an address that isn't in your Supabase organization.
+**Part A: add your domain to Resend**
+
+1. Create a Resend account and turn on two-step login. The free plan allows 100 emails a day and 3,000 a month.
+2. Open **Domains → Add domain** and enter `mail.kestreltraining.app`. Resend recommends sending from a subdomain like this. It keeps the reputation of these emails separate from the main domain. The web app stays at `kestreltraining.app`.
+3. Choose the region closest to your users.
+4. Leave open tracking, click tracking and receiving email off. Sign-in codes don't need them.
+
+**Part B: prove you own the domain**
+
+DNS records are public settings attached to a domain. These ones tell Gmail, iCloud and others that Resend may send email for you.
+
+1. On the domain's page in Resend, click **Sign in to Cloudflare**. Check that it's asking to change `kestreltraining.app`, then approve it. Resend adds the records for you.
+2. If that button isn't there, add the records by hand. In Cloudflare, open `kestreltraining.app` → **DNS → Records → Add record**, and copy each one exactly as Resend shows it. They usually look like this:
+
+   | Type | Name in Cloudflare | What it does |
+   |---|---|---|
+   | MX | `send.mail` | Receives notices about emails that couldn't be delivered |
+   | TXT | `send.mail` | SPF: lists who may send email for this address |
+   | TXT | `resend._domainkey.mail` | DKIM: lets inboxes check that an email is genuine and unaltered |
+
+   Cloudflare adds `.kestreltraining.app` to each name itself. If Resend gives you a CNAME record, set its proxy to **DNS only** (grey cloud). Don't change or delete the record that runs the web app.
+3. Check whether there's already a record named `_dmarc`. If not, add a TXT record with that name and the value `v=DMARC1; p=none;`. Inbox providers look for this, and `p=none` means it won't block anything.
+4. Back in Resend, wait for the domain to show **Verified**. This usually takes about 15 minutes, but can take up to 72 hours.
+
+**Part C: create a key for Supabase**
+
+1. In Resend, open **API Keys → Create API key** and name it `supabase-kestrel-dev`.
+2. Set the permission to **Sending access**, and limit it to `mail.kestreltraining.app`. If the key ever leaks, it can only send email from that address, not change your account.
+3. Copy the key, which starts with `re_`, into your password manager. **Never put it in chat, screenshots or Git.** If it leaks, delete it in Resend and make a new one.
+
+**Part D: connect Supabase**
+
+1. In the Supabase dashboard, open `kestrel-dev` → **Authentication**, and find the email or SMTP settings. Turn on **custom SMTP**, the standard way for one system to send email through another.
+2. Enter these values and save:
+
+   | Setting | Value |
+   |---|---|
+   | Sender email | `login@mail.kestreltraining.app` |
+   | Sender name | `Kestrel` |
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` |
+   | Password | The `re_` key from Part C |
+
+   The username is the word `resend`, not your email address. The sender address doesn't need an inbox, but replies to it won't reach you.
+3. Open **Authentication → Rate Limits**. Supabase starts at 30 emails an hour, which is enough for testing. Raise it before inviting a group.
+
+Resend also offers a one-click Supabase connection. The steps above take a little longer, but let you limit what the key can do.
+
+**Part E: send a code instead of a link**
+
+1. In Supabase, open **Authentication → Email Templates** (it may be listed under **Emails**).
+2. Edit both **Confirm sign up** (for new people) and **Magic link or OTP** (for people who already have an account). Replace the text that contains the link with:
+
+   ```html
+   <h2>Your Kestrel code</h2>
+   <p>Enter this code to sign in:</p>
+   <p style="font-size:28px;letter-spacing:4px"><strong>{{ .Token }}</strong></p>
+   <p>If you didn't ask for this, you can ignore this email.</p>
+   ```
+
+   Supabase swaps `{{ .Token }}` for the real code, so type it exactly as shown.
+3. Set both subjects to `Your Kestrel code`.
+4. Open **Authentication → Sign In / Providers**, click **Email** in the list of providers, and set **Email OTP Length** to `6`. OTP means "one-time password", which is the code. Save if you changed it.
+
+**Part F: test it**
+
+Tell Claude which address to use, ideally one that isn't in your Supabase organization. Claude can request a code with the publishable key. This creates a test user, which you can delete afterwards.
+
+| Problem | What to check |
+|---|---|
+| No email arrives | Look in spam, then **Emails** in Resend. If it isn't listed there, Supabase didn't send it, so check its Auth logs. |
+| Error about the login or key | The username must be `resend`, and the password must be the whole key |
+| Error about the sender or domain | The domain must be **Verified**, and the sender must end in `@mail.kestreltraining.app` |
+| The email has a link, not a code | One of the two templates still has the original text |
+| "Rate limit exceeded" | Wait, or raise the limit in Supabase |
+
+**Why the limits matter:** every sign-up and every new sign-in uses at least one email. At 100 a day, no more than 100 people can join or sign in that day. Upgrade Resend before a big round of invites.
+
+- [x] **Done when:** a 6-digit code arrives from `login@mail.kestreltraining.app` at an address that isn't in your Supabase organization.
 
 #### Step 4. Install Docker and set up the local copy
 
@@ -285,6 +485,8 @@ Docker can open ports past `ufw`, so run the local copy only on a trusted networ
 - [Creating a project and finding its keys](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
 - [Custom email service](https://supabase.com/docs/guides/auth/auth-smtp) and [email limits](https://supabase.com/docs/guides/auth/rate-limits)
 - [Local copy](https://supabase.com/docs/guides/local-development/cli/getting-started)
+- Resend: [adding a domain](https://resend.com/docs/add-a-domain), [Cloudflare records](https://resend.com/docs/guides/dns/cloudflare), [key permissions](https://resend.com/docs/dashboard/api-keys/permissions) and [Supabase settings](https://resend.com/docs/send-with-supabase-smtp)
+- [Email templates](https://supabase.com/docs/guides/auth/auth-email-templates) and [the Free plan change](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)
 - [Resend pricing](https://resend.com/docs/knowledge-base/what-is-resend-pricing)
 - [Cloudflare Workers recommendation](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/) and [static file pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 - [Project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
