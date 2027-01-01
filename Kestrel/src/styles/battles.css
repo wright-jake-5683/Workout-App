@@ -1,6 +1,8 @@
 /* Battle */
 .battles {
   display: grid;
+  /* Long names are cut short instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   max-width: 760px;
 }
@@ -31,6 +33,7 @@
 }
 .versusSides > span:not(.versusScore) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 8px;
 }

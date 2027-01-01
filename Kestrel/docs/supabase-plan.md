@@ -11,7 +11,7 @@ Updated 2026-12-31.
 | 3. Sign-in emails | **Done.** Resend sends codes from `mail.kestreltraining.app`. A test code arrived and signed in, a used code was refused, and the `_dmarc` record is live. Signing back in to an existing account works too. |
 | 4. Docker and local copy | **Next.** Docker isn't installed yet. |
 | 5 onward | Not started. Journals don't sync yet. |
-| Friends and Battle | **Connected to `kestrel-dev`.** Joining, signing out and signing back in work on this computer. Next: push to put it live, then part F of [Connect Friends and Battle](#connect-friends-and-battle). |
+| Friends and Battle | **Connected to `kestrel-dev`.** Joining, signing out and signing back in work on this computer. It's live at `https://kestreltraining.app`. Next: part F of [Connect Friends and Battle](#connect-friends-and-battle). |
 
 **Remember:** sign-up is invite only, through the hook from part C. Keep that hook on. The test user from step 3 can be deleted.
 
@@ -86,8 +86,20 @@ Use a second email address of your own. Create its invite in the app under **Fri
 - [ ] Messages arrive both ways.
 - [x] Sign out and back in, with the button beside Settings. This email uses the other template, so it finishes the last check from step 3.
 - [ ] One person challenges the other to a 3-day battle. It starts the next day, and completed sets change the score.
+- [ ] Winning, losing and drawing all show the right result, and a prize can be collected once. See below for how to skip the wait.
 - [ ] On an iPhone, in Safari and in the Home Screen app, the message box stays above the keyboard. They have separate sign-ins, so sign in to each.
 - [ ] The Xcode app builds, and you're still signed in after closing it. Its Keychain code has never been compiled.
+
+**To test results without waiting,** run all of `supabase/testing/battle-tools.sql` once in the **SQL Editor**. Then run one of these at a time, with your username:
+
+```sql
+select kestrel.test_battle('your_username', 'start');   -- an accepted battle starts today
+select kestrel.test_battle('your_username', 'end');     -- it ends now, with its real scores
+select kestrel.test_battle('your_username', 'won');     -- it ends now and you win. Also 'lost', 'draw' or 'none'
+select kestrel.test_battle('your_username', 'remove');  -- deletes your newest battle, for both people
+```
+
+With no battle going, `won`, `lost`, `draw` and `none` make a pretend one, so they work with a single account. Prizes you collect are real bolts in that device's journal, and removing the battle doesn't take them back. The app can't call this tool. When you've finished testing, take it out with `drop function kestrel.test_battle(text, text);`.
 
 **Before inviting anyone else,** finish backups (step 18), and write the privacy policy (step 20). Messages aren't end-to-end encrypted, so anyone with access to the Supabase project can read them.
 

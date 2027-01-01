@@ -2,6 +2,7 @@
 // database decides battles correctly. Run: npm test
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { LENGTHS, battleReport, dayEffort, trainingLoad } from "../src/battle.js";
 import { buyItem, collectPrize, gameState, newGame, openCrate, ITEMS } from "../src/game.js";
 import { addDays, dayView, newJournal, newRun, waterEntry, weekdayIndex } from "../src/model.js";
@@ -229,6 +230,40 @@ assert.deepEqual([left.status, left.them.name, left.them.id, left.them.gaveUp], 
 assert.equal((await battles(ann)).filter((battle) => battle.result === "won").length, 2, "earlier wins stay");
 await rpc(cat, "delete_account");
 assert.equal((await db.query("select count(*)::int as n from kestrel.battles b where not exists (select from kestrel.fighters f where f.battle = b.id and f.person is not null)")).rows[0].n, 0, "nothing is left once both have gone");
+
+// The testing tool gives each ending on request, and keeps working as the rules change.
+await db.exec(await readFile(new URL("../supabase/testing/battle-tools.sql", import.meta.url), "utf8"));
+const eve = await join("eve"),
+  fay = await join("fay"),
+  tool = async (name, action) => (await db.query("select kestrel.test_battle($1, $2) as said", [name, action])).rows[0].said;
+await befriend(eve, { id: fay, handle: "fay" });
+await fails(tool("nobody-here", "end"), "Nobody has the username");
+await fails(tool("eve", "win"), "Use start");
+await fails(tool("eve", "start"), "no battle to start");
+for (const [action, mineWorth, theirsWorth] of [["won", 300, 0], ["lost", 0, 300], ["draw", 150, 150], ["none", 0, 0]]) {
+  // Alone, then against a friend with a different handicap.
+  await tool("eve", action);
+  assert.deepEqual([(await battles(eve))[0].result, (await battles(eve))[0].reward, (await battles(eve))[0].them.name], [action, mineWorth, null]);
+  await tool("eve", "remove");
+  await rpc(eve, "challenge_friend", { friend: fay, days: 3, ...load });
+  const made = (await battles(eve))[0].id;
+  await fails(tool("eve", "end"), "no battle to end");
+  await rpc(fay, "accept_battle", { battle: made, plan: Array(7).fill(21), recent: 0, today });
+  await tool("@Eve", action);
+  assert.deepEqual([(await find(eve, made)).result, (await find(eve, made)).reward, (await find(fay, made)).reward], [action, mineWorth, theirsWorth]);
+  await tool("eve", "remove");
+  assert.equal((await battles(fay)).length, 0);
+}
+await rpc(eve, "challenge_friend", { friend: fay, days: 7, ...load });
+await rpc(fay, "accept_battle", { battle: (await battles(eve))[0].id, ...load, today });
+await tool("eve", "start");
+const started = (await battles(eve))[0];
+assert.ok(started.status === "running" && started.start <= day(0) && started.end >= day(5));
+await report(eve, { [started.start]: 12 });
+await report(fay, { [started.start]: 7 });
+await tool("fay", "end");
+assert.deepEqual([(await battles(eve))[0].result, (await battles(eve))[0].me.score, (await battles(eve))[0].them.score, (await battles(eve))[0].reward], ["won", 60, 35, 800], "ending keeps the real scores");
+await fails(rpc(eve, "test_battle", { username: "eve", action: "won" }), "does not exist");
 
 // Nobody can call the parts that decide a battle.
 const open = (await db.query("select p.proname as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public', 'kestrel') and (has_function_privilege('anon', p.oid, 'execute') or (n.nspname = 'kestrel' and has_function_privilege('authenticated', p.oid, 'execute')))")).rows;
