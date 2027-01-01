@@ -8,16 +8,16 @@ Updated 2026-12-31.
 |---|---|
 | 1. Supabase project | **Done.** `kestrel-dev` is online and answers with its publishable key. |
 | 2. Web address | **Done.** The app is live at `https://kestreltraining.app` and works offline from the Home Screen. |
-| 3. Sign-in emails | **Done.** Resend sends codes from `mail.kestreltraining.app`. A test code arrived and signed in, a used code was refused, and the `_dmarc` record is live. One check is left: that the email for someone who already has an account also shows a code. |
+| 3. Sign-in emails | **Done.** Resend sends codes from `mail.kestreltraining.app`. A test code arrived and signed in, a used code was refused, and the `_dmarc` record is live. Signing back in to an existing account works too. |
 | 4. Docker and local copy | **Next.** Docker isn't installed yet. |
-| 5 onward | Not started. The app isn't connected to Supabase yet. |
-| Friends and Battle | **Built, not connected.** Follow [Connect Friends and Battle](#connect-friends-and-battle). It doesn't need step 4. |
+| 5 onward | Not started. Journals don't sync yet. |
+| Friends and Battle | **Connected to `kestrel-dev`.** Joining, signing out and signing back in work on this computer. Next: push to put it live, then part F of [Connect Friends and Battle](#connect-friends-and-battle). |
 
-**Remember:** open sign-up is still on until step 10, or part C of Connect Friends and Battle if you do that first. The Supabase project has one test user, which can be deleted after the sign-in test.
+**Remember:** sign-up is invite only, through the hook from part C. Keep that hook on. The test user from step 3 can be deleted.
 
 ## Connect Friends and Battle
 
-Friends (profiles, droids and messages) and Battle are built on the `worktree-friends_feature` branch. They've been tested on a stand-in database, but never on `kestrel-dev` or an iPhone. Both stay hidden in the app until part E.
+Friends (profiles, droids and messages) and Battle are built on the `worktree-friends_feature` branch. Most of their testing was on a stand-in database. On `kestrel-dev`, only joining and signing in have been tried so far, and nothing has been tried on an iPhone.
 
 The project, web address and sign-in emails from steps 1 to 3 are already done, and Docker isn't needed. Do the parts in order.
 
@@ -47,7 +47,7 @@ Run each file once. If one shows an error, stop and send Claude the message. Run
 
 The tables are in a schema called `kestrel`, not `public`, so choose it in the **Table Editor** to see them. Supabase's Security Advisor may warn that signed-in users can call `SECURITY DEFINER` functions. That's how this is designed: the app can't touch the tables, only these functions, and each one checks who is asking.
 
-- [ ] **Done when:** the `kestrel` schema lists `profiles`, `invites`, `friendships`, `blocks`, `messages`, `settings`, `battles` and `fighters`.
+- [x] **Done when:** the `kestrel` schema lists `profiles`, `invites`, `friendships`, `blocks`, `messages`, `settings`, `battles` and `fighters`.
 
 ### Part C. You: make sign-up invite only
 
@@ -55,7 +55,7 @@ The tables are in a schema called `kestrel`, not `public`, so choose it in the *
 2. Choose **Postgres** as the type, schema `public` and function `require_invite`, then turn it on.
 3. Leave **Allow new users to sign up** on. This replaces turning it off in step 10: the hook refuses anyone without a working invite, but with sign-ups off, invited people couldn't join either.
 
-- [ ] **Done when:** Claude asks for a code for a new email address without an invite, and Supabase refuses.
+- [x] **Done when:** Claude asks for a code for a new email address without an invite, and Supabase refuses.
 
 ### Part D. You: make your own invite
 
@@ -67,7 +67,7 @@ select kestrel.make_invite(null);
 
 Copy the code it shows. Only a scrambled version is stored, so it can't be shown again, but you can always make another. You need it even if you use the email of the existing test user.
 
-- [ ] **Done when:** you have a code like `ABCDE-FGHJK`.
+- [x] **Done when:** you have a code like `ABCDE-FGHJK`.
 
 ### Part E. Claude: switch it on
 
@@ -84,7 +84,7 @@ Use a second email address of your own. Create its invite in the app under **Fri
 
 - [ ] Both people see each other's droid and profile.
 - [ ] Messages arrive both ways.
-- [ ] Sign out and back in. This email uses the other template, so it finishes the last check from step 3.
+- [x] Sign out and back in, with the button beside Settings. This email uses the other template, so it finishes the last check from step 3.
 - [ ] One person challenges the other to a 3-day battle. It starts the next day, and completed sets change the score.
 - [ ] On an iPhone, in Safari and in the Home Screen app, the message box stays above the keyboard. They have separate sign-ins, so sign in to each.
 - [ ] The Xcode app builds, and you're still signed in after closing it. Its Keychain code has never been compiled.

@@ -14,6 +14,7 @@ import {
   LoaderCircleIcon,
   UsersRoundIcon,
   ShareIcon,
+  LogInIcon,
   LogOutIcon,
   SwordsIcon,
 } from "lucide-react";
@@ -739,7 +740,7 @@ function AddFriendSheet() {
 }
 
 function AccountSheet() {
-  const { social, close, toast } = useApp(),
+  const { social, open, close, toast } = useApp(),
     { me } = social,
     [name, setName] = useState(me?.name || ""),
     [handle, setHandle] = useState(me?.handle || ""),
@@ -817,10 +818,7 @@ function AccountSheet() {
         <>
           <button
             className="secondary"
-            onClick={() => {
-              close();
-              social.signOut();
-            }}
+            onClick={() => open("signOut")}
           >
             <LogOutIcon />
             Sign out
@@ -846,4 +844,51 @@ function FriendsButton() {
   );
 }
 
-export { SocialGate, OldNews, Confirm, Problem, useTask, FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet };
+// Signs in or out from any page. Signing in happens on the Friends page.
+function SignButton() {
+  const { social, go, open } = useApp(),
+    out = social.phase === "out",
+    name = out ? "Sign in" : "Sign out";
+  if (social.phase === "off") return null;
+  return (
+    <button
+      className="circle signButton"
+      aria-label={name}
+      title={name}
+      disabled={social.phase === "loading" && !social.email}
+      onClick={() => {
+        if (!out) return open("signOut");
+        go("Friends");
+        requestAnimationFrame(() => document.querySelector(".friendsIntro input[type=email]")?.focus());
+      }}
+    >
+      {out ? <LogInIcon /> : <LogOutIcon />}
+    </button>
+  );
+}
+// Asks first, because getting back in takes an emailed code.
+function SignOutSheet() {
+  const { social, close, toast } = useApp();
+  return (
+    <Sheet title="Sign out?">
+      <p>{"Your journal and droid stay on this device. To sign back in, you\u2019ll need a code sent to " + (social.email || "your email") + "."}</p>
+      <div className="two">
+        <button className="secondary" onClick={close}>
+          Cancel
+        </button>
+        <button
+          className="primary"
+          onClick={() => {
+            close();
+            social.signOut();
+            toast("Signed out");
+          }}
+        >
+          Sign out
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+export { SocialGate, OldNews, Confirm, Problem, useTask, FriendsPage, FriendsButton, SignButton, SignOutSheet, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet };

@@ -11,6 +11,7 @@ import {
   BookOpenIcon,
   CalendarPlusIcon,
   ChevronRightIcon,
+  CircleUserRoundIcon,
 } from "lucide-react";
 import { useApp, Sheet } from "./ui.jsx";
 import { dayView, formatDay, measurementLog, addDays, formatFluid, waterEntry } from "./model.js";
@@ -106,7 +107,7 @@ function QuickLog() {
   );
 }
 function SettingsSheet() {
-  const { book, write, status, open, toast } = useApp(),
+  const { book, write, status, open, toast, social } = useApp(),
     s = book.goals;
   return (
     <Sheet title="Settings">
@@ -133,6 +134,7 @@ function SettingsSheet() {
           ["body", "Weight goal", ScaleIcon],
           ["nutrition", "Nutrition targets", FlameIcon],
           ["guide", "Plan guide", BookOpenIcon],
+          ...(social.phase === "ready" ? [["account", "Account", CircleUserRoundIcon]] : []),
         ].map(([u, n, Icon]) => (
           <button key={u} className="row" onClick={() => open(u)}>
             <span className="inline">

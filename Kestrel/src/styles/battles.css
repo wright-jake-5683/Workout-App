@@ -136,7 +136,7 @@ i.avatar {
   place-items: center;
 }
 /* Six tabs leave no room for their icons beside the logo on a tablet or small window. */
-@media (min-width: 866px) and (max-width: 1260px) {
+@media (min-width: 866px) and (max-width: 1330px) {
   nav:has(button:nth-child(6)) {
     gap: 18px;
   }

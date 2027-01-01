@@ -25,7 +25,7 @@ import { IS_DEVICE_EDITION, OfflineNotice, prepareOffline } from "./offline.jsx"
 import { TodayPage, BurnSheet } from "./today.jsx";
 import { HangarPage, CrateSheet, OddsSheet, PreviewSheet } from "./hangar.jsx";
 import { Celebration } from "./celebrate.jsx";
-import { FriendsPage, FriendsButton, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet } from "./friends.jsx";
+import { FriendsPage, FriendsButton, SignButton, SignOutSheet, FriendSheet, ChatSheet, AddFriendSheet, AccountSheet } from "./friends.jsx";
 import { BattlePage, BattleSheet, NewBattleSheet, AcceptSheet, FairnessSheet, battleNews } from "./battles.jsx";
 import { useSocial } from "./social.js";
 import { makeCard } from "./card.js";
@@ -64,6 +64,7 @@ const TAB_ICONS = [HouseIcon, DumbbellIcon, SwordsIcon, WarehouseIcon, UtensilsI
     chat: ChatSheet,
     addFriend: AddFriendSheet,
     account: AccountSheet,
+    signOut: SignOutSheet,
     battle: BattleSheet,
     newBattle: NewBattleSheet,
     acceptBattle: AcceptSheet,
@@ -228,14 +229,17 @@ function App() {
               })}
             </nav>
             <div className="tools inline">
-              <button className="quick" onClick={() => I("log")}>
+              <button className="quick" aria-label="Quick log" onClick={() => I("log")}>
                 <PlusIcon />
-                Quick log
+                <span>
+                  <span className="quickWord">Quick </span>log
+                </span>
               </button>
               <FriendsButton />
               <button className="circle" aria-label="Settings" onClick={() => I("settings")}>
                 <SettingsIcon />
               </button>
+              <SignButton />
             </div>
           </div>
         </header>

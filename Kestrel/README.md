@@ -73,10 +73,12 @@ Saves from before each chassis had its own collection load as usual, and those i
 
 ## Friends
 
-Friends lets people on Kestrel see each other's droids and profiles and send each other messages. **It stays hidden until a Supabase project is connected.** See `docs/supabase-plan.md` for the setup. To try it on this computer first, run `npm run friends:demo` and follow what it prints.
+Friends lets people on Kestrel see each other's droids and profiles and send each other messages. It's connected to the Supabase project in `src/backend.js`, and hidden if that file's values are empty. See `docs/supabase-plan.md` for the setup. To try it on this computer first, run `npm run friends:demo` and follow what it prints.
 
 - **Joining** takes an invite code from someone already on Kestrel and an email address, which gets a code to type in. There's no password. Whoever invited you becomes your first friend.
 - **Add friend** sends a request to a username, or creates an invite for someone new. Each invite works once, for 7 days, and can be cancelled under **Account**.
+- The arrow button beside Settings signs you in or out.
+- **Settings → Account** changes your name or username, or deletes the account. Tapping your name on the Friends page opens it too.
 - Tap a friend to see their droid, live and dressed as they have it, with their sector, day streak, workouts and bolts earned. These update when they open Kestrel, so a streak that hasn't been updated for a few days is left out.
 - Tap the speech bubble to send a message. New ones arrive within a few seconds in an open chat and within about a minute elsewhere. There are no notifications while Kestrel is closed.
 - **Remove friend** and **Block** delete the conversation for both of you. Someone you block isn't told, and can't find you.
@@ -87,7 +89,7 @@ Messages aren't end-to-end encrypted: whoever runs the Supabase project can read
 
 ## Battle
 
-Battle is a contest between two people over 3 days, a week or a month: whoever earns the most from completed sets wins 300, 800 or 4,000 bolts. It uses the Friends account, and like Friends it stays hidden until a Supabase project is connected.
+Battle is a contest between two people over 3 days, a week or a month: whoever earns the most from completed sets wins 300, 800 or 4,000 bolts. It uses the Friends account, and like Friends it needs the Supabase project.
 
 - **New battle** challenges a friend, or finds a random opponent who wants the same length. Random opponents see your name and droid, not your username.
 - It starts the day after both sides are in, so each gets the same number of full days. You can have three going at once.

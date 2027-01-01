@@ -245,3 +245,38 @@
     width: 34px !important;
   }
 }
+/* Four buttons share the header with the logo, so "Quick log" becomes "Log" where space is short. */
+.quick > span:first-letter {
+  text-transform: uppercase;
+}
+@media (max-width: 420px), (min-width: 866px) and (max-width: 960px) {
+  .bar:has(.signButton) .quickWord {
+    display: none;
+  }
+  .bar:has(.signButton) .quick > span {
+    display: inline-block;
+  }
+}
+@media (max-width: 374px) {
+  .bar:has(.signButton) .brand svg {
+    display: none;
+  }
+}
+@media (min-width: 866px) and (max-width: 960px) {
+  .bar:has(.signButton) nav {
+    gap: 14px;
+  }
+}
+/* Number badges sit on the corner of a tab here, so they don't push the others along. */
+@media (min-width: 866px) and (max-width: 960px) {
+  .bar:has(.signButton) .crateCount {
+    position: absolute;
+    top: 12px;
+    left: calc(100% - 7px);
+  }
+}
+@media (min-width: 1331px) {
+  .bar:has(.signButton) nav {
+    gap: 22px;
+  }
+}
