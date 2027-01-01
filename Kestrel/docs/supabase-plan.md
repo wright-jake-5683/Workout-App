@@ -1,12 +1,13 @@
 # Supabase backend plan
 
-Status on 2026-12-30: planning finished, nothing built. Next: install Docker and create `kestrel-dev` (steps 1 and 4).
+Status on 2026-12-31: `kestrel-dev` exists and answers with its publishable key (step 1). Nothing is built yet. Next: put the app online (step 2) and install Docker (step 4).
 
 Kestrel keeps working offline. The journal is saved on the device first, and Supabase holds each user's synced copy.
 
 ## Decisions
 
 - **Hosting:** Supabase Free tier, with one project, `kestrel-dev`. A local copy in Docker is used for risky changes and tests.
+- **Web address:** `https://kestreltraining.app`, served by Cloudflare Workers.
 - **Accounts:** required for everyone. Sign-in uses emailed 6-digit codes, because redirect links are awkward in the iPhone app, which loads from local files.
 - **Sign-up:** invite only. Any current user can invite people with a link.
 - **Invites:** no limit per user for now. The limit is a setting, so one can be added without an app update. Each link works once, expires after 7 days and can be cancelled. Inviting can be switched off for one person or for everyone.
@@ -61,12 +62,85 @@ The join page is on the web because a link can't open the Home Screen app, and S
 
 ### 1. Set up
 
-- [ ] 1. **You:** create the `kestrel-dev` project. Share only its URL and publishable key, never the secret key or database password.
-- [ ] 2. **You:** choose a permanent HTTPS address for the web app, also used by invite links. Changing it later strands journals saved at the old one.
-- [ ] 3. **You:** connect an email service for the codes. This usually needs a domain you own. Its daily limit is the practical cap on sign-ups.
-- [ ] 4. **You:** install Docker (commands below). Then add a `supabase/` folder to the repo and set up the local copy.
+Steps 1 and 4 are enough to start the sign-in test. Steps 2 and 3 can wait until then, but both are needed before inviting anyone. Both use the `kestreltraining.app` domain.
 
-The sign-in test can start without steps 2 and 3, but invites can't.
+#### Step 1. You: create the `kestrel-dev` project
+
+This is the online database and sign-in service that the app will talk to.
+
+1. Sign in at [supabase.com](https://supabase.com/dashboard) and create an organization on the **Free** plan. An organization is a folder for projects that share one bill.
+2. Click **New project** and name it `kestrel-dev`.
+3. Set a strong database password and save it in a password manager. Supabase won't show it again, though you can reset it.
+4. Choose the region closest to most of your users, then create the project.
+5. Click **Connect** at the top of the project page and copy the **Project URL** and the **publishable key**.
+
+| Item | Share it? | Why |
+|---|---|---|
+| Project URL | Yes | It's only the project's address |
+| Publishable key (starts `sb_publishable_`) | Yes | It's made to be visible inside the app; the access rules protect the data |
+| Secret key (starts `sb_secret_`) | **Never** | It skips the access rules and can read or change everyone's data |
+| Database password | **Never** | It gives direct access to the whole database |
+
+"Never" includes chats, screenshots and Git.
+
+- [x] **Done when:** you've sent the Project URL and publishable key.
+
+#### Step 2. You: put the app at its permanent web address
+
+The address is `https://kestreltraining.app`. It's registered with Cloudflare, which also manages its DNS. People open Kestrel there, and invite links use it too.
+
+- **Why it must stay the same:** phones store a web app's data under its exact address. If the address changes, the app opens at the new one with an empty journal. Unsynced entries stay behind at the old one, old invite links may break, and everyone has to add the app to their Home Screen again. Keep auto-renew on.
+- **Why HTTPS:** it's the secure, padlocked kind of address. iPhones require it for the app to work offline. Cloudflare sets it up.
+
+The app is hosted on **Cloudflare Workers**, which Cloudflare recommends over Pages for new projects. Serving the app's files is free. `wrangler.jsonc` tells Cloudflare which folder to serve. In `Kestrel/Web`, `_redirects` makes the plain address open the app and `_headers` holds the security settings.
+
+These files must be on GitHub first. Some button names may differ slightly on screen.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com), open **Workers & Pages → Create application** and choose to import a Git repository.
+2. Give Cloudflare access to only the `Workout-App` repository, then select it.
+3. Enter these settings, then deploy:
+
+   | Setting | Value |
+   |---|---|
+   | Project name | `kestrel` (must match `wrangler.jsonc`) |
+   | Production branch | `main` |
+   | Build command | leave blank |
+   | Deploy command | `npx wrangler deploy` |
+   | Root directory | `Kestrel` |
+
+4. In the project's settings, find **Domains & Routes** and add `kestreltraining.app` as a custom domain.
+5. On an iPhone, open `https://kestreltraining.app` in Safari, add it to the Home Screen, and check that Settings says **Offline ready**.
+
+After that, every push to `main` updates the live app, so keep unfinished work on a branch. Run `npm run build` before committing app changes, because Cloudflare serves the built files as they are in Git.
+
+Use only `kestreltraining.app` for a real journal. The `workers.dev` test address keeps a separate one. To move an existing journal, export it from the old app and import it in the new one.
+
+- [ ] **Done when:** the app opens at `https://kestreltraining.app` and works offline from the Home Screen.
+
+#### Step 3. You: connect an email service
+
+Kestrel signs people in by emailing them a 6-digit code, so something has to send those emails. Supabase's built-in sender is only for testing: it sends about 2 emails an hour, and only to members of your Supabase organization.
+
+1. Create an account with an email service. Resend is one option; its free plan allows 100 emails a day and 3,000 a month.
+2. Add `kestreltraining.app` there. The service gives you a few DNS records, which are settings you paste into the domain's DNS page in Cloudflare. They prove you own the domain and help keep the codes out of spam.
+3. In Supabase, open the project's authentication email settings and turn on **custom SMTP**. SMTP is the standard way for one system to send email through another. Enter the host, port, username and password from the email service. Treat that password like the secret key.
+4. Check **Authentication → Rate Limits**. Supabase starts custom SMTP at 30 emails an hour, and you can raise it.
+
+**Why the limits matter:** every sign-up and every new sign-in uses at least one email. At 100 a day, no more than 100 people can join or sign in that day.
+
+- [ ] **Done when:** a code arrives at an address that isn't in your Supabase organization.
+
+#### Step 4. Install Docker and set up the local copy
+
+Docker runs programs in sealed-off containers. Here it runs a private copy of Supabase on your computer, so risky changes and tests never touch real people's data.
+
+1. **You:** follow [Installing Docker](#installing-docker) below, including the restart.
+2. Claude then runs `npx supabase init`, which creates the `supabase/` folder. It holds the database design, access rules and server functions as files, so Git records every change. Passwords and secret keys never go in it.
+3. Claude runs `npx supabase start`, which downloads and starts the local copy. The first run downloads several GB. Supabase recommends giving Docker at least 7 GB of memory.
+
+The local copy has its own dashboard at `http://127.0.0.1:54323`. It catches all its emails in a test inbox at `http://127.0.0.1:54324`, so you can test codes without an email service.
+
+- [ ] **Done when:** the local dashboard opens in your browser.
 
 ### 2. Prove sign-in works
 
@@ -129,15 +203,36 @@ Once testers join, `kestrel-dev` holds real people's data. Treat it as live, and
 
 ## Installing Docker
 
-For Ubuntu 26.04 on amd64. These need your password, so run them in a normal terminal.
+For Ubuntu 26.04 on amd64. Run these in a normal terminal, in order. `sudo` runs a command as administrator, so it will ask for your password.
+
+### Add Docker's download source
 
 ```bash
 sudo apt update
-sudo apt install -y ca-certificates curl
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+Refreshes Ubuntu's list of available packages. It doesn't install or upgrade anything.
 
+```bash
+sudo apt install -y ca-certificates curl
+```
+Installs two small tools: `ca-certificates` lets the computer verify secure websites, and `curl` downloads files. `-y` answers "yes" to the install prompt.
+
+```bash
+sudo install -m 0755 -d /etc/apt/keyrings
+```
+Creates the folder where Ubuntu keeps the signing keys of download sources, if it isn't there already. Despite its name, `install` only makes a folder here. `0755` means everyone can read it but only the administrator can change it.
+
+```bash
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+```
+Downloads Docker's public signing key into that folder. Ubuntu uses it to check that packages really come from Docker.
+
+```bash
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+```
+Makes the key readable by all users, because Ubuntu's package tool needs to read it.
+
+```bash
 sudo tee /etc/apt/sources.list.d/docker.sources >/dev/null <<'SOURCES'
 Types: deb
 URIs: https://download.docker.com/linux/ubuntu
@@ -146,14 +241,40 @@ Components: stable
 Architectures: amd64
 Signed-By: /etc/apt/keyrings/docker.asc
 SOURCES
+```
+This is one command, so paste the whole block. It writes the lines between the two `SOURCES` markers to a file that tells Ubuntu where to get Docker. `resolute` is the codename for Ubuntu 26.04, `stable` means finished releases only, and `Signed-By` points to the key from the earlier step.
 
+### Install Docker
+
+```bash
 sudo apt update
+```
+Refreshes the package list again, this time including Docker's packages.
+
+```bash
 sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+Installs Docker's five parts:
+
+- `docker-ce`: the background service that manages containers
+- `docker-ce-cli`: the `docker` command you type
+- `containerd.io`: the lower-level program that runs the containers
+- `docker-buildx-plugin`: builds container images
+- `docker-compose-plugin`: starts several containers together
+
+### Test it and finish
+
+```bash
 sudo docker run --rm hello-world
+```
+Downloads a tiny test container and runs it. You should see "Hello from Docker!" `--rm` removes the container afterwards.
+
+```bash
 sudo usermod -aG docker $USER
 ```
+Adds your account to the `docker` group, so you can use Docker without `sudo`. `$USER` fills in your username. This gives any program you run the equivalent of full admin access, which is normal on a personal development machine.
 
-Then restart the computer. The last command lets your account use Docker without `sudo`, which gives programs you run the equivalent of full admin access.
+Then restart the computer so the group change takes effect.
 
 Docker can open ports past `ufw`, so run the local copy only on a trusted network, with test data only.
 
@@ -161,6 +282,11 @@ Docker can open ports past `ufw`, so run the local copy only on a trusted networ
 
 - [API keys](https://supabase.com/docs/guides/getting-started/api-keys) and [key migration](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)
 - [Roles and access](https://supabase.com/docs/guides/api/custom-claims-and-role-based-access-control-rbac)
+- [Creating a project and finding its keys](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
+- [Custom email service](https://supabase.com/docs/guides/auth/auth-smtp) and [email limits](https://supabase.com/docs/guides/auth/rate-limits)
+- [Local copy](https://supabase.com/docs/guides/local-development/cli/getting-started)
+- [Resend pricing](https://resend.com/docs/knowledge-base/what-is-resend-pricing)
+- [Cloudflare Workers recommendation](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/) and [static file pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
 - [Project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
 - [Disabling](https://supabase.com/docs/reference/javascript/auth-admin-updateuserbyid) and [deleting](https://supabase.com/docs/reference/javascript/auth-admin-deleteuser) users
 - [Apple account deletion](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)
