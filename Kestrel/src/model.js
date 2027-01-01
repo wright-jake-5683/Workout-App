@@ -690,6 +690,20 @@ function newRun(e, a = Date.now()) {
   };
 }
 const runSeconds = (e, a = Date.now()) => e.elapsed + (e.start ? Math.max(0, Math.floor((a - e.start) / 1e3)) : 0);
+// Rest after a set. `move` is the exercise it follows, so the timer can say what's next.
+const startRest = (seconds, move) => ({ restUntil: seconds ? Date.now() + 1e3 * seconds : 0, restTotal: seconds, restMove: move }),
+  // The next unfinished set, staying on the exercise being rested from while it has sets left.
+  nextSet = (run) => {
+    const open = (list) => list?.some((set) => !set.done),
+      move = open(run.sets[run.restMove]) ? run.restMove : run.sets.findIndex(open);
+    return move < 0 ? null : { move, set: run.sets[move].findIndex((set) => !set.done) };
+  },
+  // The sets logged for an exercise the last time it was done before `date`.
+  lastSets = (book, date, move) => {
+    const same = (entry) => entry.name === move.name && entry.unit === move.unit,
+      run = sortedDays(book).find(([day, entry]) => day < date && entry.run?.end && entry.run.work.moves.some(same))?.[1].run;
+    return run?.sets[run.work.moves.findIndex(same)].filter((set) => set.done) ?? [];
+  };
 const endRun = (run) => ({ ...run, end: Date.now(), elapsed: runSeconds(run), start: 0, restUntil: 0 });
 function dayView(e, a) {
   const t = e.days[a] || {},
@@ -931,6 +945,9 @@ function weightForecast(e, a) {
 export {
   weeklyCredits,
   endRun,
+  startRest,
+  nextSet,
+  lastSets,
   fluidMl,
   restingBurn,
   energyOut,

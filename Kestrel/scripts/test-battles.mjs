@@ -7,6 +7,7 @@ import { buyItem, collectPrize, gameState, newGame, openCrate, ITEMS } from "../
 import { addDays, dayView, newJournal, newRun, waterEntry, weekdayIndex } from "../src/model.js";
 import { BODY_TYPES, GOALS, TYPES, goalPlan } from "../src/plans.js";
 import { parseJournal } from "../src/schema.js";
+import { setKey, skipKey, warmupFor } from "../src/warmup.js";
 import { createDatabase } from "./friends-server.mjs";
 
 const { db, rpc, signUp, ownerInvite } = await createDatabase(),
@@ -77,6 +78,10 @@ const trained = withDay(whole),
   before = effortOf(trained);
 assert.ok(before > 0);
 assert.equal(effortOf(withDay({ run: { ...whole.run, end: undefined } })), before, "the bonus for finishing doesn't count");
+const firstDrill = warmupFor(strength)[0];
+assert.ok(firstDrill, "a strength day opens with a warm-up");
+assert.equal(effortOf(withDay({ run: { ...newRun(strength, 0), warm: ["drill:" + firstDrill.name, setKey(0, 0), skipKey(1)] } })), 0, "warm-ups score nothing");
+assert.equal(effortOf(withDay({ run: { ...whole.run, warm: [setKey(0, 0)] } })), before, "warm-up sets add nothing to the working sets");
 let state = gameState(trained, today),
   opened = trained;
 while (state.crates.length) {

@@ -32,7 +32,8 @@ async function refreshWorker() {
   const files = (await readdir(web, { recursive: true, withFileTypes: true }))
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(web, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
-    .filter((name) => name !== "offline-worker.js" && !name.endsWith(".txt"))
+    // _headers and _redirects configure Cloudflare, which doesn't serve them as files.
+    .filter((name) => name !== "offline-worker.js" && !name.endsWith(".txt") && !name.startsWith("_"))
     .sort();
   const hash = createHash("sha256");
   for (const name of files) hash.update(name).update(await readFile(path.join(web, name)));

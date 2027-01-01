@@ -32,11 +32,14 @@ import {
   showWeight,
   toKg,
   clockTime,
-  sortedDays,
+  lastSets,
 } from "./model.js";
 import { INFO } from "./moves.js";
 import { ClassPanel } from "./classes.jsx";
 import { crateStatus } from "./game.js";
+import { MAX_WARM_SETS, SKIP_DRILLS, autoWarmSets, nextWarmup, setKey, skipKey, toggleWarm, warmSetText } from "./warmup.js";
+import { DrillList, WarmSets, WarmupPanel, useWarm, useWorkingKg } from "./prepare.jsx";
+import { RestTimer, beginRest } from "./rest.jsx";
 
 // Ticks the next set from the plan, starting the session if needed.
 function useSetTap() {
@@ -54,7 +57,7 @@ function useSetTap() {
         run: {
           ...run,
           sets: run.sets.map((list, n) => (n === index ? list.map((set, m) => (m === next ? { ...set, kg, done: true } : set)) : list)),
-          restUntil: left ? Date.now() + 1e3 * run.work.moves[index].rest : 0,
+          ...beginRest(left ? run.work.moves[index].rest : 0, index),
         },
       });
     },
@@ -150,7 +153,7 @@ function WorkoutTrack() {
   );
 }
 function WorkoutsPage() {
-  const { open, d: date, today } = useApp(),
+  const { open, d: date, today, patch } = useApp(),
     { work, day, main } = useDay(),
     { rest } = useWorkoutAction(),
     { complete, undo } = useSetTap(),
@@ -161,6 +164,7 @@ function WorkoutsPage() {
       <div className="gridpage">
         <div className="stack">
           <WorkoutCover />
+          {listed && !rest && <WarmupPanel key={date} />}
           {listed && (
             <section className="planList">
               <SectionHead title={rest ? "Recovery" : "Exercise plan"}>
@@ -198,6 +202,12 @@ function WorkoutsPage() {
                                 Undo last set
                               </button>
                             )}
+                            {day.run && !day.run.end && s.rest > 0 && (
+                              <button type="button" className="link" onClick={() => patch({ run: { ...day.run, ...beginRest(s.rest, u) } })}>
+                                <TimerIcon />
+                                Start rest
+                              </button>
+                            )}
                             {day.run && (
                               <button type="button" className="link" onClick={() => open("session")}>
                                 <PencilIcon />
@@ -207,6 +217,7 @@ function WorkoutsPage() {
                           </div>
                         </details>
                         <SetButton move={s} sets={sets[u]} locked={!!day.run?.end || date > today} onTap={() => complete(u)} />
+                        <WarmSets index={u} />
                       </div>
                     ))}
                   </div>
@@ -218,8 +229,9 @@ function WorkoutsPage() {
                     <p>{work.focus}</p>
                     {work.mode === "Strength" && (
                       <p className="callout">
-                        Warm up for 5–10 minutes and try a light practice set. Pick a load that leaves you able to do 2–3 more clean
-                        reps. One set per exercise is fine to start.
+                        Warm-up sets show a share of the weight you’ll use for your working sets, or the weight itself once Kestrel
+                        knows it. They don’t count toward your sets. Pick a load that leaves you able to do 2–3 more clean reps. One
+                        working set per exercise is fine to start.
                       </p>
                     )}
                   </details>
@@ -315,7 +327,8 @@ function openInvalidMove(event, setOpenMove) {
 // Name, type, length, notes and exercises. Used for one date and for each day of a custom plan.
 function WorkoutFields({ work: r, change: h, openMove: y, setOpenMove: c }) {
   const _ = useRef(null),
-    A = r.mode === "Rest";
+    A = r.mode === "Rest",
+    autoWarm = autoWarmSets(r);
   function L(M, E) {
     h({
       moves: r.moves.map((z, F) =>
@@ -497,6 +510,17 @@ function WorkoutFields({ work: r, change: h, openMove: y, setOpenMove: c }) {
                     </label>
                   ))}
                 </div>
+                <label>
+                  Warm-up sets
+                  <select value={M.warmup ?? ""} onChange={(z) => L(E, { warmup: z.target.value === "" ? undefined : +z.target.value })}>
+                    <option value="">{"Automatic (" + (autoWarm[E] || "none") + ")"}</option>
+                    {Array.from({ length: MAX_WARM_SETS + 1 }, (_, n) => (
+                      <option key={n} value={n}>
+                        {n || "None"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <DemoPicker
                   move={M}
                   change={(z) =>
@@ -709,6 +733,62 @@ function NumberField({ value, onValue, label, placeholder, decimal = false }) {
     />
   );
 }
+// Guided sets open with the day's warm-up, then each exercise's warm-up sets.
+function GuidedDrills({ next, showAll }) {
+  const { patch } = useApp(),
+    { day, work } = useDay(),
+    { warm } = useWarm(),
+    begun = warm.some((key) => key.startsWith("drill:"));
+  return (
+    <Sheet title="Warm-up" wide>
+      <p>Tick each one as you go. When the list is done, {next} is next.</p>
+      <DrillList />
+      <button className="primary full" onClick={() => patch({ run: { ...day.run, warm: toggleWarm(warm, SKIP_DRILLS) } })}>
+        {begun ? "Continue to " + next : "Skip warm-up"}
+      </button>
+      <button className="secondary full" onClick={showAll}>
+        {"All sets & workout notes"}
+      </button>
+    </Sheet>
+  );
+}
+function GuidedWarmSet({ index, step, steps, showAll }) {
+  const { book, patch } = useApp(),
+    { day, work } = useDay(),
+    { warm, tap } = useWarm(),
+    kg = useWorkingKg()(index),
+    move = work.moves[index],
+    change = (more) => patch({ run: { ...day.run, ...more } });
+  return (
+    <Sheet title={move.name} wide>
+      <div key={"warm" + index + "-" + step} className="guided">
+        <section className="sun trainingScene">
+          <div>{"Warm-up set " + (step + 1) + " of " + steps.length}</div>
+          <div className="segments">
+            {steps.map((_, n) => (
+              <i key={n} className={n < step ? "filled" : n === step ? "current" : ""} />
+            ))}
+          </div>
+          <DemoPreview demo={demoForMove(move)} paused={!day.run.start} />
+          <strong>{warmSetText(move, steps[step], kg, book.goals.metric)}</strong>
+          <small>{steps[step].share ? Math.round(steps[step].share * 100) + "% of your working weight" : "Keep it easy"}</small>
+        </section>
+        <RestTimer run={day.run} change={change} />
+        <p className="caption">{move.cue}</p>
+        <button className="primary full" onClick={() => tap(setKey(index, step), index)}>
+          <CheckIcon />
+          Complete warm-up set
+        </button>
+        <button className="secondary full" onClick={() => change({ warm: toggleWarm(warm, skipKey(index)) })}>
+          Skip to working sets
+        </button>
+        <button className="secondary full" onClick={showAll}>
+          {"All sets & workout notes"}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
 function SessionSheet() {
   const { d: e, book, patch, close, toast, open, state } = useApp(),
     { day } = useDay(),
@@ -739,7 +819,6 @@ function SessionSheet() {
     _ = metric ? "kg" : "lb",
     h = f.sets.flat().length,
     L = f.sets.flat().filter((F) => F.done).length,
-    v = Math.ceil(((f.restUntil || 0) - r) / 1e3),
     I = Math.max(0, runSeconds(f, r)),
     A = (F) =>
       patch({
@@ -792,7 +871,7 @@ function SessionSheet() {
           ),
           ...(wa
             ? {
-                restUntil: L + 1 < h ? Date.now() + 1e3 * $.rest : 0,
+                ...beginRest(L + 1 < h ? $.rest : 0, F),
               }
             : {}),
         });
@@ -809,6 +888,8 @@ function SessionSheet() {
           start: f.start ? 0 : Date.now(),
         });
       };
+    const warm = nextWarmup(f, F);
+    if (warm) return warm.drills ? <GuidedDrills next={$.name} showAll={() => y(true)} /> : <GuidedWarmSet index={F} {...warm} showAll={() => y(true)} />;
     return (
       <Sheet title={$.name} wide>
         <div key={F + "-" + Le} className="guided">
@@ -856,22 +937,7 @@ function SessionSheet() {
             </span>
             <DemoButton move={$} />
           </div>
-          {v > 0 && (
-            <div className="row resttimer">
-              {"Rest \xB7 "}
-              {clockTime(v)}
-              <button
-                className="link"
-                onClick={() =>
-                  A({
-                    restUntil: 0,
-                  })
-                }
-              >
-                Skip rest
-              </button>
-            </div>
-          )}
+          <RestTimer run={f} change={A} />
           <p className="caption">{$.cue}</p>
           <div className="adjust">
             <div>
@@ -986,37 +1052,7 @@ function SessionSheet() {
           </span>
         </div>
         <Meter value={L} total={h} label="Completed sets" />
-        {!S && v > 0 && (
-          <div className="row resttimer">
-            <span className="inline">
-              <TimerIcon />
-              {"Rest \xB7 "}
-              {clockTime(v)}
-            </span>
-            <div className="inline">
-              <button
-                className="link"
-                onClick={() =>
-                  A({
-                    restUntil: f.restUntil + 15e3,
-                  })
-                }
-              >
-                +15s
-              </button>
-              <button
-                className="link"
-                onClick={() =>
-                  A({
-                    restUntil: 0,
-                  })
-                }
-              >
-                Skip
-              </button>
-            </div>
-          </div>
-        )}
+        <RestTimer run={f} change={A} />
       </div>
       {S ? (
         <p className="callout">
@@ -1037,10 +1073,7 @@ function SessionSheet() {
         </p>
       )}
       {f.work.moves.map((F, Le) => {
-        const $ = sortedDays(book).find(
-            ([Z, xe]) => Z < e && xe.run?.end && xe.run.work.moves.some((ie) => ie.name === F.name && ie.unit === F.unit),
-          )?.[1].run,
-          fe = $?.sets[$.work.moves.findIndex((Z) => Z.name === F.name && Z.unit === F.unit)]?.filter((Z) => Z.done),
+        const fe = lastSets(book, e, F),
           se = f.sets[Le],
           ee = F.unit === "min";
         return (
@@ -1062,12 +1095,13 @@ function SessionSheet() {
                 <p>{F.cue}</p>
               </details>
             )}
-            {!S && !!fe?.length && (
+            {!S && !!fe.length && (
               <p className="caption">
                 {"Last time \xB7 "}
                 {fe.map((Z) => (Z.kg != null ? showWeight(Z.kg, metric) + " " + _ + " \xD7 " : "") + Z.reps).join(", ")} {F.unit}
               </p>
             )}
+            <WarmSets index={Le} />
             <div className={"sets" + (ee ? " timed" : "")}>
               <div className="setgrid labels">
                 <span>Set</span>
@@ -1092,7 +1126,7 @@ function SessionSheet() {
                       ),
                       ...(Je
                         ? {
-                            restUntil: Date.now() + 1e3 * F.rest,
+                            ...beginRest(F.rest, Le),
                           }
                         : {}),
                     }),

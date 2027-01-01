@@ -979,16 +979,6 @@ select {
   gap: 10px;
   margin: -18px 0 -8px;
 }
-.resttimer {
-  color: #ffc6aa;
-  background: #3a2b24;
-  padding: 4px 13px;
-  border-radius: 10px;
-  font-size: 0.96rem;
-}
-.resttimer .inline {
-  gap: 13px;
-}
 .setgrid {
   grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 44px;
   align-items: center;
@@ -2854,9 +2844,6 @@ dialog:has(.guided) .sheetbody {
   color: #ddd;
   min-height: 40px;
   padding: 5px;
-}
-.guided .resttimer {
-  min-height: 40px;
 }
 @media (max-width: 359px) {
   .adjust button {

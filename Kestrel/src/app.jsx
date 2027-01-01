@@ -31,6 +31,7 @@ import { useSocial } from "./social.js";
 import { makeCard } from "./card.js";
 import { gameState, newGame } from "./game.js";
 import { DemoProvider } from "./demos/player.jsx";
+import { RestDock } from "./rest.jsx";
 
 const TAB_ICONS = [HouseIcon, DumbbellIcon, SwordsIcon, WarehouseIcon, UtensilsIcon, ChartNoAxesCombinedIcon],
   SHEETS = {
@@ -264,6 +265,7 @@ function App() {
             <E />
           </div>
         </main>
+        <RestDock />
         {M && <M key={x} />}
         {x === "conflict" && (
           <Sheet title="Resolve changes">

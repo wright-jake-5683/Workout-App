@@ -58,6 +58,7 @@ private struct LocalJournalView: UIViewRepresentable {
         private let page: URL
         private let journal = JournalStore()
         private let health = HealthEnergy()
+        private let rest = RestAlert()
         private let referenceSites: Set<String> = [
             "acsm.org", "www.cdc.gov", "pmc.ncbi.nlm.nih.gov", "www.nhs.uk"
         ]
@@ -153,6 +154,28 @@ private struct LocalJournalView: UIViewRepresentable {
                         }
                     } catch {
                         replyHandler(nil, "Couldn’t read Apple Health.")
+                    }
+                }
+                return
+            }
+            if operation == "restCancel" {
+                rest.cancel()
+                replyHandler("ok", nil)
+                return
+            }
+            if operation == "restSchedule" {
+                // `at` is milliseconds since 1970, as JavaScript counts time.
+                guard let at = body["at"] as? Double else {
+                    replyHandler(nil, "The rest has no end time.")
+                    return
+                }
+                let next = body["next"] as? String ?? ""
+                let sound = body["sound"] as? Bool ?? true
+                Task { @MainActor in
+                    do {
+                        replyHandler(try await rest.schedule(at: Date(timeIntervalSince1970: at / 1000), next: next, sound: sound), nil)
+                    } catch {
+                        replyHandler(nil, "Couldn’t schedule the rest alert.")
                     }
                 }
                 return

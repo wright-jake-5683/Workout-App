@@ -20,6 +20,8 @@ const text = z.string().max(8192),
     unit: z.enum(["reps", "min", "sec"]),
     rest: amount,
     cue: text,
+    // How many warm-up sets, when someone has chosen. Otherwise warmup.js decides.
+    warmup: amount.int().max(4).optional(),
   }),
   workoutSchema = z.object({
     title: text,
@@ -81,6 +83,10 @@ const text = z.string().max(8192),
       elapsed: amount,
       end: amount.optional(),
       restUntil: amount.optional(),
+      restTotal: amount.optional(),
+      restMove: amount.int().optional(),
+      // Warm-ups ticked or skipped. They stay out of `sets`, so they never count as working sets.
+      warm: z.array(text).max(200).optional(),
       notes: text,
     })
     .refine((e) => e.sets.length === e.work.moves.length && e.sets.every((a, t) => a.length === e.work.moves[t].sets)),
